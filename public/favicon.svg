@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="pxGold" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A" />
+      <stop offset="50%" stop-color="#E5B454" />
+      <stop offset="100%" stop-color="#B88329" />
+    </linearGradient>
+    <linearGradient id="pxBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#191E2A" />
+      <stop offset="100%" stop-color="#0D0F14" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#pxBg)" stroke="url(#pxGold)" stroke-width="3" />
+  <!-- Film sprocket holes left & right -->
+  <rect x="8" y="14" width="4" height="6" rx="1.2" fill="#E5B454" opacity="0.7" />
+  <rect x="8" y="29" width="4" height="6" rx="1.2" fill="#E5B454" opacity="0.7" />
+  <rect x="8" y="44" width="4" height="6" rx="1.2" fill="#E5B454" opacity="0.7" />
+  <rect x="52" y="14" width="4" height="6" rx="1.2" fill="#E5B454" opacity="0.7" />
+  <rect x="52" y="29" width="4" height="6" rx="1.2" fill="#E5B454" opacity="0.7" />
+  <rect x="52" y="44" width="4" height="6" rx="1.2" fill="#E5B454" opacity="0.7" />
+  <!-- Cinema aperture ring -->
+  <circle cx="32" cy="32" r="15.5" stroke="url(#pxGold)" stroke-width="2.8" />
+  <!-- Center play shutter triangle -->
+  <path d="M27.5 23.2L41.5 32L27.5 40.8V23.2Z" fill="url(#pxGold)" />
+</svg>
