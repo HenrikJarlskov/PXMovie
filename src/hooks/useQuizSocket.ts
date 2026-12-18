@@ -40,11 +40,13 @@ export function useQuizSocket({
   onParticipantIdRef.current = onParticipantId;
 
   const participantIdRef = useRef<string | null>(joinInfo?.participantId ?? null);
+  const reconnectTokenRef = useRef<string | null>(null);
   useEffect(() => {
-    if (joinInfo?.participantId) {
-      participantIdRef.current = joinInfo.participantId;
+    participantIdRef.current = joinInfo?.participantId ?? null;
+    if (!joinInfo?.participantId) {
+      reconnectTokenRef.current = null;
     }
-  }, [joinInfo?.participantId]);
+  }, [joinInfo?.participantId, roomCode]);
 
   const sendMessage = useCallback((payload: Record<string, unknown>) => {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
@@ -88,6 +90,7 @@ export function useQuizSocket({
               type: 'player:join',
               roomCode,
               participantId: participantIdRef.current || undefined,
+              reconnectToken: reconnectTokenRef.current || undefined,
               name: joinInfo.name,
               avatarId: joinInfo.avatarId,
             })
@@ -106,6 +109,9 @@ export function useQuizSocket({
             if (msg.participantId) {
               participantIdRef.current = msg.participantId;
               onParticipantIdRef.current?.(msg.participantId);
+            }
+            if (typeof msg.reconnectToken === 'string' && msg.reconnectToken) {
+              reconnectTokenRef.current = msg.reconnectToken;
             }
             if (Array.isArray(msg.eliminatedIndices)) {
               setEliminatedIndices(msg.eliminatedIndices);

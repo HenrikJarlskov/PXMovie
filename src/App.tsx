@@ -81,28 +81,6 @@ export default function App() {
     };
   }, []);
 
-  // Restore saved session on load if URL matches a room
-  useEffect(() => {
-    if (!initialJoinCode) return;
-    try {
-      const saved = sessionStorage.getItem(`pxmovie_player_${initialJoinCode}`);
-      if (saved) {
-        const parsed = JSON.parse(saved) as {
-          participantId: string;
-          name: string;
-          avatarId: string;
-        };
-        if (parsed.participantId && parsed.name) {
-          setParticipantId(parsed.participantId);
-          setPlayerProfile({ name: parsed.name, avatarId: parsed.avatarId });
-          setPlayerJoined(true);
-        }
-      }
-    } catch {
-      // Ignore storage errors
-    }
-  }, [initialJoinCode]);
-
   const activeRole: 'host' | 'player' | null =
     route === 'host'
       ? 'host'
@@ -110,26 +88,9 @@ export default function App() {
         ? 'player'
         : null;
 
-  const handleParticipantId = useCallback(
-    (id: string) => {
-      setParticipantId(id);
-      if (roomCode && playerProfile) {
-        try {
-          sessionStorage.setItem(
-            `pxmovie_player_${roomCode}`,
-            JSON.stringify({
-              participantId: id,
-              name: playerProfile.name,
-              avatarId: playerProfile.avatarId,
-            })
-          );
-        } catch {
-          // Ignore storage errors
-        }
-      }
-    },
-    [roomCode, playerProfile]
-  );
+  const handleParticipantId = useCallback((id: string) => {
+    setParticipantId(id);
+  }, []);
 
   const socket = useQuizSocket({
     roomCode,

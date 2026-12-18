@@ -19,7 +19,7 @@ import scubaSharkWebp from '../assets/images/avatars/18_scuba_shark.webp';
 import knightFrogWebp from '../assets/images/avatars/19_knight_frog.webp';
 import soundKoalaWebp from '../assets/images/avatars/20_sound_koala.webp';
 
-export type MovieAvatarId =
+type MovieAvatarId =
   | 'popcorn-monster'
   | 'director-robot'
   | 'detective-penguin'
@@ -41,7 +41,7 @@ export type MovieAvatarId =
   | 'knight-frog'
   | 'sound-koala';
 
-export interface FunnyAvatar {
+interface FunnyAvatar {
   id: MovieAvatarId;
   label: string;
   imageUrl: string;

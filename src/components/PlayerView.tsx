@@ -33,6 +33,7 @@ import { KickoffSequence } from './KickoffSequence';
 import { quizAudio } from '../utils/sound';
 import { triggerAnswerRevealEffects } from '../utils/effects';
 import { useScreenWakeLock } from '../hooks/useScreenWakeLock';
+import { usePreloadQuestionMedia } from '../hooks/usePreloadQuestionMedia';
 
 const FinalPodium = lazy(() =>
   import('./FinalPodium').then((m) => ({ default: m.FinalPodium }))
@@ -124,6 +125,8 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
 
   // Prevent mobile screen from dimming/sleeping while participating in an active quiz
   useScreenWakeLock(joined && roomState?.status !== 'FINISHED');
+  // Preload active question posters, stills, and portraits during the 3s COUNTDOWN phase
+  usePreloadQuestionMedia(roomState?.currentQuestion);
 
   useEffect(() => {
     if (joined) return;

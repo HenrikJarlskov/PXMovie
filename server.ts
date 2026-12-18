@@ -70,6 +70,13 @@ function resolvePort(): number {
 
 const PORT = resolvePort();
 const MAX_LOBBY_CHAT_MESSAGES = 60;
+const MAX_ACTIVE_ROOMS = 500;
+const MAX_PORTRAIT_BYTES = 2 * 1024 * 1024;
+const MAX_WS_PAYLOAD_BYTES = 32 * 1024;
+const CREATE_RATE_WINDOW_MS = 60_000;
+const CREATE_RATE_MAX_PER_IP = 20;
+const WS_MSG_WINDOW_MS = 10_000;
+const WS_MSG_MAX_PER_WINDOW = 40;
 const KICKOFF_MS = 7200;
 const COUNTDOWN_MS = 3000;
 const READING_MS = 5000;
@@ -78,8 +85,40 @@ const MAX_SPEED_BONUS = 300;
 const PARTIAL_ELIMINATION_POINTS = 100;
 const PARTIAL_ORDER_SLOT_POINTS = 150;
 
+const VALID_AVATAR_IDS = new Set([
+  'popcorn-monster',
+  'director-robot',
+  'detective-penguin',
+  'mad-scientist-badger',
+  'usher-trex',
+  'pirate-parrot',
+  'detective-sloth',
+  'oscar-chameleon',
+  'alien-3d',
+  'wizard-cat',
+  'action-hamster',
+  'astro-monkey',
+  'film-owl',
+  'zombie-3d',
+  'critic-bulldog',
+  'mime-raccoon',
+  'super-squirrel',
+  'scuba-shark',
+  'knight-frog',
+  'sound-koala',
+]);
+
+function tokensMatch(provided: unknown, expected: string): boolean {
+  if (typeof provided !== 'string' || !expected) return false;
+  const a = Buffer.from(provided, 'utf8');
+  const b = Buffer.from(expected, 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
 interface InternalParticipant {
   id: string;
+  reconnectToken: string;
   name: string;
   avatarId: string;
   score: number;
@@ -160,7 +199,7 @@ function generateRoomCode(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let code = '';
   for (let i = 0; i < 6; i++) {
-    code += chars[Math.floor(Math.random() * chars.length)];
+    code += chars[crypto.randomInt(chars.length)];
   }
   return rooms.has(code) ? generateRoomCode() : code;
 }
@@ -773,10 +812,11 @@ async function bootstrap() {
   app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     next();
   });
   app.use(compression({ threshold: 1024 }));
-  app.use(express.json({ limit: '1mb' }));
+  app.use(express.json({ limit: '512kb' }));
 
   // Cache optimized local cinema stills and avatars aggressively so repeat views are instant
   app.use('/src/assets/images', (_req, res, next) => {
@@ -820,12 +860,13 @@ async function bootstrap() {
     const task = (async () => {
       try {
         const summaryRes = await fetch(
-          `https://en.wikipedia.org/api/rest_v1/page/summary/${wikiSlug}`,
+          `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wikiSlug)}`,
           {
             headers: {
               'User-Agent': 'PXMovieQuiz/1.0 (https://pxmovie.app)',
               Accept: 'application/json',
             },
+            redirect: 'error',
             signal: AbortSignal.timeout(4500),
           }
         );
@@ -848,13 +889,19 @@ async function bootstrap() {
           headers: {
             'User-Agent': 'PXMovieQuiz/1.0 (https://pxmovie.app)',
           },
+          redirect: 'error',
           signal: AbortSignal.timeout(5000),
         });
         if (!imgRes.ok) return null;
         const contentType = imgRes.headers.get('content-type') || 'image/jpeg';
         if (!contentType.startsWith('image/')) return null;
+        const declaredLen = Number(imgRes.headers.get('content-length') || '0');
+        if (declaredLen > MAX_PORTRAIT_BYTES) return null;
 
         const arrayBuf = await imgRes.arrayBuffer();
+        if (arrayBuf.byteLength === 0 || arrayBuf.byteLength > MAX_PORTRAIT_BYTES) {
+          return null;
+        }
         const result = { buffer: Buffer.from(arrayBuf), contentType };
         actorPortraitCache.set(actorId, result);
         return result;
@@ -995,10 +1042,21 @@ async function bootstrap() {
   function sanitizeSafeUrl(raw: unknown): string | undefined {
     const str = String(raw ?? '').trim().slice(0, 500);
     if (!str) return undefined;
-    if (str.startsWith('/') && !str.startsWith('//')) return str;
+    if (str.startsWith('/')) {
+      if (str.startsWith('//') || str.includes('\\') || str.includes('..')) {
+        return undefined;
+      }
+      return str;
+    }
     try {
       const u = new URL(str);
-      if (u.protocol === 'https:' || u.protocol === 'http:') {
+      if (u.protocol === 'https:') {
+        return u.toString();
+      }
+      if (
+        u.protocol === 'http:' &&
+        (u.hostname === 'localhost' || u.hostname === '127.0.0.1')
+      ) {
         return u.toString();
       }
     } catch {
@@ -1511,10 +1569,52 @@ async function bootstrap() {
     return deck;
   }
 
+  // Lightweight per-IP sliding window rate limiter for quiz creation
+  const createQuizRateMap = new Map<string, number[]>();
+
   // REST API: Create Quiz
   app.post('/api/quizzes', (req, res) => {
-    const body = req.body as Partial<CreateQuizPayload>;
-    const quizName = (body.quizName || '').trim().slice(0, 60) || 'Cinema Trivia Night';
+    const now = Date.now();
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    const recent = (createQuizRateMap.get(clientIp) || []).filter(
+      (ts) => now - ts < CREATE_RATE_WINDOW_MS
+    );
+    if (recent.length >= CREATE_RATE_MAX_PER_IP) {
+      res.status(429).json({
+        error: 'Too many quizzes created recently. Please wait a moment and try again.',
+      });
+      return;
+    }
+    recent.push(now);
+    createQuizRateMap.set(clientIp, recent);
+
+    if (rooms.size >= MAX_ACTIVE_ROOMS) {
+      // Evict the oldest finished room with no active sockets before rejecting
+      let evicted = false;
+      let oldestCode: string | null = null;
+      let oldestActivity = Infinity;
+      for (const [code, existingRoom] of rooms.entries()) {
+        if (existingRoom.status === 'FINISHED' && existingRoom.lastActivityAt < oldestActivity) {
+          oldestActivity = existingRoom.lastActivityAt;
+          oldestCode = code;
+        }
+      }
+      if (oldestCode) {
+        const victim = rooms.get(oldestCode);
+        if (victim) clearRoomTimer(victim);
+        rooms.delete(oldestCode);
+        evicted = true;
+      }
+      if (!evicted) {
+        res.status(503).json({
+          error: 'Server is currently at room capacity. Please try again shortly.',
+        });
+        return;
+      }
+    }
+
+    const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Partial<CreateQuizPayload>;
+    const quizName = cleanText(body.quizName, 60) || 'Cinema Trivia Night';
     const questionCount = Math.max(
       2,
       Math.min(200, Math.floor(Number(body.questionCount) || 50))
@@ -1596,7 +1696,11 @@ async function bootstrap() {
   });
 
   const server = http.createServer(app);
-  const wss = new WebSocketServer({ server, path: '/ws' });
+  const wss = new WebSocketServer({
+    server,
+    path: '/ws',
+    maxPayload: MAX_WS_PAYLOAD_BYTES,
+  });
   const aliveSockets = new WeakSet<WebSocket>();
 
   // 30s WebSocket heartbeat keeps connections alive behind cloud proxies and drops stale sockets
@@ -1640,6 +1744,12 @@ async function bootstrap() {
         rooms.delete(code);
       }
     }
+    // Prune stale rate-limiter buckets
+    for (const [ip, timestamps] of createQuizRateMap.entries()) {
+      const fresh = timestamps.filter((ts) => now - ts < CREATE_RATE_WINDOW_MS);
+      if (fresh.length === 0) createQuizRateMap.delete(ip);
+      else createQuizRateMap.set(ip, fresh);
+    }
   }, 10 * 60 * 1000);
   roomCleanupInterval.unref();
 
@@ -1652,11 +1762,26 @@ async function bootstrap() {
     let boundRoomCode: string | null = null;
     let boundRole: 'host' | 'player' | null = null;
     let boundParticipantId: string | null = null;
+    const recentMsgTimestamps: number[] = [];
 
     ws.on('message', (raw) => {
+      const nowTs = Date.now();
+      while (recentMsgTimestamps.length > 0 && nowTs - recentMsgTimestamps[0] > WS_MSG_WINDOW_MS) {
+        recentMsgTimestamps.shift();
+      }
+      if (recentMsgTimestamps.length >= WS_MSG_MAX_PER_WINDOW) {
+        safeSend(ws, { type: 'error', message: 'Too many requests. Please slow down.' });
+        return;
+      }
+      recentMsgTimestamps.push(nowTs);
+
       let msg: Record<string, unknown>;
       try {
-        msg = JSON.parse(raw.toString());
+        const parsed = JSON.parse(raw.toString());
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          throw new Error('Expected JSON object');
+        }
+        msg = parsed as Record<string, unknown>;
       } catch {
         safeSend(ws, { type: 'error', message: 'Invalid message format.' });
         return;
@@ -1671,8 +1796,17 @@ async function bootstrap() {
         return;
       }
 
+      const resolveBoundPlayer = (): InternalParticipant | null => {
+        if (boundRole !== 'player' || boundRoomCode !== room.roomCode || !boundParticipantId) {
+          return null;
+        }
+        const p = room.participants.get(boundParticipantId);
+        if (!p || p.socket !== ws) return null;
+        return p;
+      };
+
       if (type === 'host:connect') {
-        if (String(msg.hostToken || '') !== room.hostToken) {
+        if (!tokensMatch(msg.hostToken, room.hostToken)) {
           safeSend(ws, { type: 'error', message: 'Invalid Quiz Master credentials.' });
           return;
         }
@@ -1684,7 +1818,7 @@ async function bootstrap() {
       }
 
       if (type === 'host:start_next') {
-        if (String(msg.hostToken || '') !== room.hostToken) {
+        if (!tokensMatch(msg.hostToken, room.hostToken)) {
           safeSend(ws, { type: 'error', message: 'Unauthorized.' });
           return;
         }
@@ -1733,7 +1867,7 @@ async function bootstrap() {
       }
 
       if (type === 'host:reveal_now') {
-        if (String(msg.hostToken || '') !== room.hostToken) {
+        if (!tokensMatch(msg.hostToken, room.hostToken)) {
           safeSend(ws, { type: 'error', message: 'Unauthorized.' });
           return;
         }
@@ -1744,7 +1878,7 @@ async function bootstrap() {
       }
 
       if (type === 'host:neutralize_question') {
-        if (String(msg.hostToken || '') !== room.hostToken) {
+        if (!tokensMatch(msg.hostToken, room.hostToken)) {
           safeSend(ws, { type: 'error', message: 'Unauthorized.' });
           return;
         }
@@ -1793,7 +1927,7 @@ async function bootstrap() {
       }
 
       if (type === 'host:restore_question') {
-        if (String(msg.hostToken || '') !== room.hostToken) {
+        if (!tokensMatch(msg.hostToken, room.hostToken)) {
           safeSend(ws, { type: 'error', message: 'Unauthorized.' });
           return;
         }
@@ -1835,7 +1969,8 @@ async function bootstrap() {
 
         if (
           boundRole === 'host' &&
-          String(msg.hostToken || '') === room.hostToken
+          boundRoomCode === room.roomCode &&
+          tokensMatch(msg.hostToken, room.hostToken)
         ) {
           chatMessage = {
             id: crypto.randomBytes(6).toString('hex'),
@@ -1845,8 +1980,7 @@ async function bootstrap() {
             timestamp: Date.now(),
           };
         } else {
-          const participantId = String(msg.participantId || boundParticipantId || '');
-          const participant = room.participants.get(participantId);
+          const participant = resolveBoundPlayer();
           if (participant) {
             chatMessage = {
               id: crypto.randomBytes(6).toString('hex'),
@@ -1871,15 +2005,27 @@ async function bootstrap() {
 
       if (type === 'player:join') {
         const incomingId = typeof msg.participantId === 'string' ? msg.participantId : '';
-        const name = String(msg.name || '').trim().slice(0, 28);
-        const avatarId = String(msg.avatarId || 'popcorn-monster');
+        const incomingReconnectToken =
+          typeof msg.reconnectToken === 'string' ? msg.reconnectToken : '';
+        const name = cleanText(msg.name, 28);
+        const rawAvatarId = String(msg.avatarId || 'popcorn-monster');
+        const avatarId = VALID_AVATAR_IDS.has(rawAvatarId)
+          ? rawAvatarId
+          : 'popcorn-monster';
 
         if (incomingId && room.participants.has(incomingId)) {
           const existing = room.participants.get(incomingId)!;
+          if (!tokensMatch(incomingReconnectToken, existing.reconnectToken)) {
+            safeSend(ws, {
+              type: 'error',
+              message: 'Could not verify your seat token. Please rejoin with your name.',
+            });
+            return;
+          }
           existing.socket = ws;
           existing.connected = true;
           if (name) existing.name = name;
-          if (avatarId) existing.avatarId = avatarId;
+          existing.avatarId = avatarId;
           boundRoomCode = room.roomCode;
           boundRole = 'player';
           boundParticipantId = existing.id;
@@ -1887,6 +2033,7 @@ async function bootstrap() {
           safeSend(ws, {
             type: 'player:joined',
             participantId: existing.id,
+            reconnectToken: existing.reconnectToken,
             eliminatedIndices: existing.eliminatedIndices,
             selectedIndex: existing.selectedIndex,
             submittedOrder: existing.submittedOrder,
@@ -1922,8 +2069,10 @@ async function bootstrap() {
         }
 
         const participantId = crypto.randomBytes(8).toString('hex');
+        const reconnectToken = crypto.randomBytes(16).toString('hex');
         const participant: InternalParticipant = {
           id: participantId,
+          reconnectToken,
           name,
           avatarId,
           score: 0,
@@ -1963,6 +2112,7 @@ async function bootstrap() {
         safeSend(ws, {
           type: 'player:joined',
           participantId,
+          reconnectToken,
           eliminatedIndices: [],
           selectedIndex: null,
           submittedOrder: null,
@@ -1977,9 +2127,8 @@ async function bootstrap() {
       }
 
       if (type === 'player:submit_select') {
-        const participantId = String(msg.participantId || boundParticipantId || '');
         const optionIndex = Number(msg.optionIndex);
-        const participant = room.participants.get(participantId);
+        const participant = resolveBoundPlayer();
         if (!participant || room.status !== 'QUESTION' || participant.hasAnswered) return;
 
         const q = room.questions[room.currentQuestionIndex];
@@ -2001,9 +2150,8 @@ async function bootstrap() {
       }
 
       if (type === 'player:submit_order') {
-        const participantId = String(msg.participantId || boundParticipantId || '');
         const rawOrder = Array.isArray(msg.order) ? msg.order : null;
-        const participant = room.participants.get(participantId);
+        const participant = resolveBoundPlayer();
         if (!participant || room.status !== 'QUESTION' || participant.hasAnswered) return;
 
         const q = room.questions[room.currentQuestionIndex];
@@ -2053,9 +2201,8 @@ async function bootstrap() {
       }
 
       if (type === 'player:submit_matches') {
-        const participantId = String(msg.participantId || boundParticipantId || '');
         const rawMatches = Array.isArray(msg.matches) ? msg.matches : null;
-        const participant = room.participants.get(participantId);
+        const participant = resolveBoundPlayer();
         if (!participant || room.status !== 'QUESTION' || participant.hasAnswered) return;
 
         const q = room.questions[room.currentQuestionIndex];
@@ -2105,9 +2252,8 @@ async function bootstrap() {
       }
 
       if (type === 'player:submit_characters') {
-        const participantId = String(msg.participantId || boundParticipantId || '');
         const rawSelected = Array.isArray(msg.selectedIndices) ? msg.selectedIndices : null;
-        const participant = room.participants.get(participantId);
+        const participant = resolveBoundPlayer();
         if (!participant || room.status !== 'QUESTION' || participant.hasAnswered) return;
 
         const q = room.questions[room.currentQuestionIndex];
@@ -2163,10 +2309,9 @@ async function bootstrap() {
       }
 
       if (type === 'player:submit_character_movie') {
-        const participantId = String(msg.participantId || boundParticipantId || '');
         const characterIndex = Number(msg.characterIndex);
         const movieIndex = Number(msg.movieIndex);
-        const participant = room.participants.get(participantId);
+        const participant = resolveBoundPlayer();
         if (!participant || room.status !== 'QUESTION' || participant.hasAnswered) return;
 
         const q = room.questions[room.currentQuestionIndex];
@@ -2221,9 +2366,8 @@ async function bootstrap() {
       }
 
       if (type === 'player:eliminate_option') {
-        const participantId = String(msg.participantId || boundParticipantId || '');
         const optionIndex = Number(msg.optionIndex);
-        const participant = room.participants.get(participantId);
+        const participant = resolveBoundPlayer();
         if (!participant || room.status !== 'QUESTION' || participant.hasAnswered) return;
 
         const q = room.questions[room.currentQuestionIndex];

@@ -48,6 +48,7 @@ import { HostBriefingView } from './HostBriefingView';
 import { quizAudio, unlockAudio } from '../utils/sound';
 import { triggerAnswerRevealEffects } from '../utils/effects';
 import { useScreenWakeLock } from '../hooks/useScreenWakeLock';
+import { usePreloadQuestionMedia } from '../hooks/usePreloadQuestionMedia';
 
 const FinalPodium = lazy(() =>
   import('./FinalPodium').then((m) => ({ default: m.FinalPodium }))
@@ -105,6 +106,8 @@ export const HostView: React.FC<HostViewProps> = ({
 
   // Prevent host monitor/laptop/tablet screen from sleeping while running a live quiz
   useScreenWakeLock(roomState !== null && roomState.status !== 'FINISHED');
+  // Preload active question posters, stills, and portraits during the 3s COUNTDOWN phase
+  usePreloadQuestionMedia(roomState?.currentQuestion);
 
   // Detect newly joined participants in the Lobby and animate their character crossing the Red Carpet into Joined Participants
   useEffect(() => {

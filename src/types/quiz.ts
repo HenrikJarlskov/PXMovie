@@ -24,7 +24,7 @@ export type QuestionMode =
   | 'MULTI_SELECT_CHARACTERS'
   | 'GUESS_CHARACTER_MOVIE';
 
-export type QuestionMediaType = 'picture' | 'clip' | 'sound';
+type QuestionMediaType = 'picture' | 'clip' | 'sound';
 
 export type OrderCriterion =
   | 'release_year'

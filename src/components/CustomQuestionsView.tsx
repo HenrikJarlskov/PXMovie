@@ -23,6 +23,7 @@ import {
   ORDER_CRITERION_META,
   createCustomUid,
   loadCustomQuestions,
+  sanitizeClientImageUrl,
   saveCustomQuestions,
 } from '../utils/customQuestions';
 import { QuoteStage } from './QuoteStage';
@@ -627,6 +628,14 @@ export const CustomQuestionsView: React.FC<CustomQuestionsViewProps> = ({
           uid: createCustomUid(),
           createdAt: typeof item.createdAt === 'number' ? item.createdAt : Date.now(),
           enabled: item.enabled !== false,
+          imageUrl: sanitizeClientImageUrl(item.imageUrl),
+          inCharacterPortraitUrl: sanitizeClientImageUrl(item.inCharacterPortraitUrl),
+          matchPairs: Array.isArray(item.matchPairs)
+            ? (item.matchPairs.map((p) => ({
+                ...p,
+                portraitUrl: sanitizeClientImageUrl(p?.portraitUrl),
+              })) as CustomHostQuestion['matchPairs'])
+            : undefined,
         }));
       if (validIncoming.length === 0) {
         setFormError('No valid custom questions found in that file.');

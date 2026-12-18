@@ -1,6 +1,6 @@
 import type { QuizDifficulty } from '../types/quiz.ts';
 
-export interface RawInCharacterOption {
+interface RawInCharacterOption {
   character: string;
   playedByActor: boolean;
   /** Shown on reveal: movie title + year if played, or who actually played the role if decoy */

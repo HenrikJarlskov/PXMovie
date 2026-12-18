@@ -1,7 +1,7 @@
 import { jsPDF } from 'jspdf';
 import type { ParticipantPublicState } from '../types/quiz';
 
-export interface QuizResultsPdfInput {
+interface QuizResultsPdfInput {
   quizName: string;
   roomCode?: string;
   questionCount: number;

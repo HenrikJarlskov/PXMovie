@@ -76,6 +76,33 @@ export function createCustomUid(): string {
   return `cq_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
 }
 
+export function sanitizeClientImageUrl(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const trimmed = raw.trim().slice(0, 500);
+  if (!trimmed) return undefined;
+  if (trimmed.startsWith('/')) {
+    if (trimmed.startsWith('//') || trimmed.includes('\\') || trimmed.includes('..')) {
+      return undefined;
+    }
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:') {
+      return parsed.toString();
+    }
+    if (
+      parsed.protocol === 'http:' &&
+      (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')
+    ) {
+      return parsed.toString();
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
 export function loadCustomQuestions(): CustomHostQuestion[] {
   if (typeof window === 'undefined') return [];
   try {
@@ -100,6 +127,14 @@ export function loadCustomQuestions(): CustomHostQuestion[] {
             : item.category,
         difficulty:
           (item.difficulty as string) === 'Medium' ? 'Normal' : item.difficulty,
+        imageUrl: sanitizeClientImageUrl(item.imageUrl),
+        inCharacterPortraitUrl: sanitizeClientImageUrl(item.inCharacterPortraitUrl),
+        matchPairs: Array.isArray(item.matchPairs)
+          ? (item.matchPairs.map((p) => ({
+              ...p,
+              portraitUrl: sanitizeClientImageUrl(p?.portraitUrl),
+            })) as CustomHostQuestion['matchPairs'])
+          : undefined,
       }));
   } catch {
     return [];

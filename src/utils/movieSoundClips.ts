@@ -5,7 +5,7 @@ import {
   unlockAudio,
 } from './sound';
 
-export interface MovieSoundPlayback {
+interface MovieSoundPlayback {
   stop: () => void;
   durationMs: number;
 }

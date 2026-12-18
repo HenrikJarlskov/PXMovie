@@ -12,14 +12,14 @@ export type FireworkShellType =
   | 'strobe-palm'
   | 'crossette';
 
-export interface FireworkPalette {
+interface FireworkPalette {
   core: string;
   primary: string;
   secondary: string;
   glow: string;
 }
 
-export const CINEMA_FIREWORK_PALETTES: FireworkPalette[] = [
+const CINEMA_FIREWORK_PALETTES: FireworkPalette[] = [
   // 0: Oscars Champagne Gold & Molten Amber
   {
     core: '#FFFDF5',
@@ -110,7 +110,7 @@ interface DetonationFlash {
   ringColor: string;
 }
 
-export interface LaunchShellOptions {
+interface LaunchShellOptions {
   /** Normalized horizontal target [0.08..0.92] */
   xNorm: number;
   /** Normalized vertical burst height [0.12..0.48] */

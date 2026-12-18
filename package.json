@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node server.ts",
     "start": "node server.ts",
-    "build": "vite build",
+    "build": "NODE_ENV=production vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit"
@@ -36,5 +36,8 @@
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "dompurify": "^3.5.1"
   }
 }

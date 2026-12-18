@@ -45,7 +45,7 @@ export function isAudioMuted(): boolean {
   return muted;
 }
 
-export function setAudioMuted(nextMuted: boolean) {
+function setAudioMuted(nextMuted: boolean) {
   muted = nextMuted;
   if (muted) {
     activeCelebrationStop?.();
