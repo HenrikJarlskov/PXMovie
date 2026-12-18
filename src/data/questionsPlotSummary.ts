@@ -118,7 +118,7 @@ export const PLOT_SUMMARY_QUESTIONS: RawPlotSummaryQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which 1985 time-travel comedy is described in this awkward family recap?',
     options: ['Back to the Future', 'Bill & Ted’s Excellent Adventure', 'The Terminator', 'Looper'],
@@ -132,7 +132,7 @@ export const PLOT_SUMMARY_QUESTIONS: RawPlotSummaryQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which culinary Pixar favorite is captured in this health-inspector nightmare?',
     options: ['Ratatouille', 'Chef', 'Cloudy with a Chance of Meatballs', 'Julie & Julia'],
@@ -146,7 +146,7 @@ export const PLOT_SUMMARY_QUESTIONS: RawPlotSummaryQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which mind-bending heist thriller fits this nap-heavy business summary?',
     options: ['Inception', 'The Matrix', 'Shutter Island', 'Tenet'],
@@ -160,7 +160,7 @@ export const PLOT_SUMMARY_QUESTIONS: RawPlotSummaryQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which 1993 Bill Murray comedy is distilled into this meteorological nightmare?',
     options: ['Groundhog Day', 'Palm Springs', 'Edge of Tomorrow', 'The Truman Show'],
@@ -174,7 +174,7 @@ export const PLOT_SUMMARY_QUESTIONS: RawPlotSummaryQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which beloved 1988 action classic is summed up as an awkward office holiday party?',
     options: ['Die Hard', 'Lethal Weapon', 'Speed', 'True Lies'],
@@ -188,7 +188,7 @@ export const PLOT_SUMMARY_QUESTIONS: RawPlotSummaryQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     mode: 'SELECT_RIGHT',
     prompt: 'Which 1998 satirical drama is described in this extreme reality-TV pitch?',
     options: ['The Truman Show', 'The Hunger Games', 'Edtv', 'Pleasantville'],
@@ -202,7 +202,7 @@ export const PLOT_SUMMARY_QUESTIONS: RawPlotSummaryQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which animated toy-box classic hides behind this dramatic roommate rivalry?',
     options: ['Toy Story', 'Monsters, Inc.', 'The Secret Life of Pets', 'Small Soldiers'],
@@ -216,7 +216,7 @@ export const PLOT_SUMMARY_QUESTIONS: RawPlotSummaryQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which neo-noir revenge thriller fits this canine-centered action recap?',
     options: ['John Wick', 'Taken', 'The Equalizer', 'Nobody'],
@@ -230,7 +230,7 @@ export const PLOT_SUMMARY_QUESTIONS: RawPlotSummaryQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     mode: 'SELECT_RIGHT',
     prompt: 'Which 1999 cult satire is summarized in this suspiciously vague support-group recap?',
     options: ['Fight Club', 'American Psycho', 'Office Space', 'Taxi Driver'],

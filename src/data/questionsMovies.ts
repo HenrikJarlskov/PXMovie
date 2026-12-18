@@ -205,7 +205,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
 
   // MEDIUM (25)
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which 1994 Quentin Tarantino film uses a non-linear narrative intertwining hitmen, a boxer, and diner robbers?',
     options: ['Reservoir Dogs', 'Pulp Fiction', 'Jackie Brown', 'True Romance'],
@@ -213,7 +213,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'Pulp Fiction won the Palme d’Or at the 1994 Cannes Film Festival.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'In Blade Runner (1982), what are the bioengineered humanoid beings called?',
     options: ['Synthetics', 'Replicants', 'Cylons', 'Hosts'],
@@ -221,7 +221,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'The Voight-Kampff test is used by blade runners to distinguish replicants from humans.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which Studio Ghibli masterpiece won the Academy Award for Best Animated Feature in 2003?',
     options: ['Princess Mononoke', 'Spirited Away', 'Howl’s Moving Castle', 'My Neighbor Totoro'],
@@ -229,7 +229,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'Spirited Away remained the highest-grossing film in Japanese history for 19 years.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'What is the name of the supercomputer aboard Discovery One in 2001: A Space Odyssey (1968)?',
     options: ['MU-TH-UR', 'HAL 9000', 'WOPR', 'Skynet'],
@@ -237,7 +237,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'HAL stands for Heuristically Programmed Algorithmic Computer.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Which 2017 horror film by Jordan Peele follows a Black photographer visiting his girlfriend’s eerie family estate?',
     options: ['Us', 'Get Out', 'Nope', 'Hereditary'],
@@ -245,7 +245,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'Get Out won Jordan Peele the Academy Award for Best Original Screenplay.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'In The Shawshank Redemption (1994), what tool does Andy Dufresne use to tunnel out of prison?',
     options: ['A spoon', 'A rock hammer', 'A chisel', 'A screwdriver'],
@@ -253,7 +253,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'Red initially jokes that it would take a man 600 years to tunnel through the wall with it.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which 2014 sci-fi film features astronauts traveling through a wormhole near Saturn to save humanity?',
     options: ['Gravity', 'Interstellar', 'The Martian', 'Arrival'],
@@ -261,7 +261,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'Theoretical physicist Kip Thorne served as executive producer and scientific consultant on Interstellar.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Which 1991 film is one of only three movies to sweep the "Big Five" Academy Awards?',
     options: ['Goodfellas', 'The Silence of the Lambs', 'Schindler’s List', 'Dances with Wolves'],
@@ -269,7 +269,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'The other two Big Five winners are It Happened One Night (1934) and One Flew Over the Cuckoo’s Nest (1975).',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'In Eternal Sunshine of the Spotless Mind (2004), what service does Lacuna Inc. provide?',
     options: ['Dream sharing', 'Memory erasure', 'Cloning pets', 'Time travel'],
@@ -277,7 +277,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'Charlie Kaufman won Best Original Screenplay for the film.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which 2006 Guillermo del Toro fantasy drama is set in post-Civil War Spain in 1944?',
     options: ['The Devil’s Backbone', 'Pan’s Labyrinth', 'The Shape of Water', 'Crimson Peak'],
@@ -285,7 +285,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'Pan’s Labyrinth won three Academy Awards for Cinematography, Art Direction, and Makeup.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'What is the name of the fictional desert planet central to Dune (2021)?',
     options: ['Tatooine', 'Arrakis', 'Caladan', 'Giedi Prime'],
@@ -293,7 +293,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'Arrakis is the only known source of the spice melange in the universe.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which 1995 thriller centers on two detectives tracking a serial killer who uses the seven deadly sins?',
     options: ['Zodiac', 'Se7en', 'Prisoners', 'The Usual Suspects'],
@@ -301,7 +301,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'Se7en starred Brad Pitt and Morgan Freeman and was directed by David Fincher.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'In Fargo (1996), what state does most of the story actually take place in?',
     options: ['North Dakota', 'Minnesota', 'Wisconsin', 'Montana'],
@@ -309,7 +309,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'Only the opening bar scene is set in Fargo, North Dakota; the rest unfolds in Brainerd and Minneapolis, Minnesota.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Which 2016 sci-fi film follows a linguist decoding the circular written language of alien visitors?',
     options: ['Contact', 'Arrival', 'Annihilation', 'Ex Machina'],
@@ -317,7 +317,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'Arrival was adapted from Ted Chiang’s acclaimed 1998 novella "Story of Your Life."',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which 1980 Stanley Kubrick horror movie takes place at the isolated Overlook Hotel?',
     options: ['Poltergeist', 'The Shining', 'The Exorcist', 'Rosemary’s Baby'],
@@ -325,7 +325,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'Exterior shots of the Overlook Hotel were filmed at Timberline Lodge in Oregon.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'In Citizen Kane (1941), what does Charles Foster Kane’s dying word "Rosebud" refer to?',
     options: ['His childhood sled', 'His mother’s estate', 'His first newspaper', 'A prized racehorse'],
@@ -333,7 +333,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'The sled is revealed only in the final shots as it burns in a furnace at Xanadu.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Which 2000 Christopher Nolan neo-noir tells its story in reverse chronological order?',
     options: ['Following', 'Memento', 'Insomnia', 'The Prestige'],
@@ -341,7 +341,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'Color sequences move backward in time while black-and-white sequences move forward.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which 2020 Danish film won the Oscar for Best International Feature Film?',
     options: ['The Hunt', 'Another Round', 'Riders of Justice', 'Flee'],
@@ -349,7 +349,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'Another Round (Druk) follows four high school teachers testing a theory about maintaining a 0.05% blood alcohol level.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'In The Usual Suspects (1995), what is the name of the mythical crime lord feared by criminals?',
     options: ['Keyser Söze', 'Don Fanucci', 'Marsellus Wallace', 'Hans Gruber'],
@@ -357,7 +357,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'Kevin Spacey’s character Verbal Kint famously says, "The greatest trick the Devil ever pulled was convincing the world he didn’t exist."',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Which 1979 Ridley Scott horror-sci-fi film carries the tagline "In space no one can hear you scream"?',
     options: ['The Thing', 'Alien', 'Event Horizon', 'Solaris'],
@@ -365,7 +365,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'Swiss surrealist artist H.R. Giger designed the iconic Xenomorph creature.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which 2002 Brazilian crime drama depicts life in a Rio de Janeiro favela through the eyes of a young photographer?',
     options: ['Amores Perros', 'City of God', 'Elite Squad', 'Central Station'],
@@ -373,7 +373,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'City of God (Cidade de Deus) earned four Academy Award nominations including Best Director.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'In The Big Lebowski (1998), what household item really "tied the room together"?',
     options: ['A leather sofa', 'A rug', 'A neon sign', 'A bowling trophy'],
@@ -381,7 +381,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'The Dude’s quest to replace his ruined rug sets the entire Coen brothers caper in motion.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Which 2019 World War I epic by Sam Mendes is edited to appear as two continuous single takes?',
     options: ['Dunkirk', '1917', 'All Quiet on the Western Front', 'Hacksaw Ridge'],
@@ -389,7 +389,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'Roger Deakins won his second Best Cinematography Oscar for 1917.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which 1998 heist-comedy launched Guy Ritchie’s career with four London friends deep in debt to a gangster?',
     options: ['Snatch', 'Lock, Stock and Two Smoking Barrels', 'Layer Cake', 'RocknRolla'],
@@ -397,7 +397,7 @@ export const MOVIES_QUESTIONS: RawQuestion[] = [
     fact: 'It also marked the acting debut of former footballer Vinnie Jones and Jason Statham.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'In Good Will Hunting (1997), at which prestigious university does Will work as a janitor?',
     options: ['Harvard', 'MIT', 'Yale', 'Stanford'],

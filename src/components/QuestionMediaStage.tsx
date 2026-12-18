@@ -1069,6 +1069,7 @@ export const QuestionMediaStage: React.FC<QuestionMediaStageProps> = ({
   const clipProgressRef = useRef<HTMLDivElement | null>(null);
   const clipTimecodeRef = useRef<HTMLSpanElement | null>(null);
   const clipElapsedRef = useRef<number>(0);
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const [imgFailed, setImgFailed] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
 
@@ -1095,8 +1096,13 @@ export const QuestionMediaStage: React.FC<QuestionMediaStageProps> = ({
 
   useEffect(() => {
     setImgFailed(false);
-    setImgLoaded(false);
-  }, [media.imageUrl, roundKey]);
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setImgLoaded(true);
+    } else {
+      setImgLoaded(false);
+    }
+  }, [media.imageUrl]);
 
   // Animated Canvas Movie Clip Loop (direct DOM ref updates — zero React re-renders per frame)
   useEffect(() => {
@@ -1210,23 +1216,40 @@ export const QuestionMediaStage: React.FC<QuestionMediaStageProps> = ({
     };
   }, [media.type, media.soundId, autoPlay, roundKey]);
 
-  // 1. PICTURE CLUE / PICTURE THIS
+  // 1. PICTURE CLUE / PICTURE THIS / POSTERCHILD
   if (media.type === 'picture') {
     const isPictureThis = category === 'Picture this';
+    const isPosterchild = category === 'Posterchild';
     return (
       <div className={compact ? 'mt-3' : 'mt-4'}>
         <div className="mb-1.5 flex items-center justify-between text-xs text-[#9BA4B8]">
           <span className="inline-flex items-center gap-1.5 font-medium text-[#E5B454]">
             <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
-            {isPictureThis ? 'Picture this' : 'Picture Clue'}
+            {isPosterchild
+              ? 'Posterchild'
+              : isPictureThis
+                ? 'Picture this'
+                : 'Picture Clue'}
           </span>
-          <span>{isPictureThis ? 'Iconic Movie Scene' : 'Guess the Movie'}</span>
+          <span>
+            {isPosterchild
+              ? 'Textless Movie Poster'
+              : isPictureThis
+                ? 'Iconic Movie Scene'
+                : 'Guess the Movie'}
+          </span>
         </div>
 
         <div
-          className={`relative w-full overflow-hidden rounded-xl border border-[#2C3344] bg-[#0A0C10] aspect-video ${
-            compact ? 'max-h-[200px]' : 'max-h-[340px]'
-          }`}
+          className={
+            isPosterchild
+              ? `relative mx-auto overflow-hidden rounded-xl border border-[#E5B454]/35 bg-[#0A0C10] shadow-[0_14px_38px_rgba(0,0,0,0.65)] aspect-[2/3] ${
+                  compact ? 'w-[170px]' : 'w-full max-w-[245px] sm:max-w-[285px]'
+                }`
+              : `relative w-full overflow-hidden rounded-xl border border-[#2C3344] bg-[#0A0C10] aspect-video ${
+                  compact ? 'max-h-[200px]' : 'max-h-[340px]'
+                }`
+          }
         >
           {media.imageUrl && !imgFailed ? (
             <>
@@ -1237,6 +1260,8 @@ export const QuestionMediaStage: React.FC<QuestionMediaStageProps> = ({
                 />
               )}
               <img
+                ref={imgRef}
+                key={media.imageUrl}
                 src={media.imageUrl}
                 alt={media.imageAlt || 'Movie still clue'}
                 fetchPriority="high"

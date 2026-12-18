@@ -5,6 +5,7 @@ import {
   ArrowUpDown,
   ArrowUpRight,
   Ban,
+  BookOpen,
   Camera,
   Check,
   CheckCircle2,
@@ -21,6 +22,7 @@ import {
   RotateCcw,
   Scissors,
   SkipForward,
+  Sparkles,
   Target,
   TrendingDown,
   TrendingUp,
@@ -33,14 +35,17 @@ import type { LobbyChatMessage, ParticipantPublicState, RoomPublicState } from '
 import { AvatarImage } from './AvatarImage';
 import { SoundToggle } from './SoundToggle';
 import { LobbyChat } from './LobbyChat';
-import { FuseTimerBar } from './FuseTimerBar';
+import { FuseTimerBar, ReadingTimerBar } from './FuseTimerBar';
 import { QuestionMediaStage } from './QuestionMediaStage';
 import { QuoteStage } from './QuoteStage';
 import { ScriptExcerptStage } from './ScriptExcerptStage';
 import { PlotSummaryStage } from './PlotSummaryStage';
 import { InCharacterActorBanner } from './InCharacterInput';
+import { CharacterMoviePortraitStage } from './CharacterMovieInput';
 import { FinaleFireFrame } from './FinaleFireFrame';
-import { quizAudio } from '../utils/sound';
+import { KickoffSequence } from './KickoffSequence';
+import { HostBriefingView } from './HostBriefingView';
+import { quizAudio, unlockAudio } from '../utils/sound';
 import { triggerAnswerRevealEffects } from '../utils/effects';
 import { useScreenWakeLock } from '../hooks/useScreenWakeLock';
 
@@ -83,6 +88,9 @@ export const HostView: React.FC<HostViewProps> = ({
   const [copied, setCopied] = useState(false);
   const [countdownSec, setCountdownSec] = useState(3);
   const [confirmNeutralize, setConfirmNeutralize] = useState(false);
+  const [briefingDismissedRoomCode, setBriefingDismissedRoomCode] = useState<string | null>(
+    null
+  );
   const [carpetWalkers, setCarpetWalkers] = useState<
     Array<{ walkKey: string; id: string; name: string; avatarId: string; offsetMs: number }>
   >([]);
@@ -341,6 +349,24 @@ export const HostView: React.FC<HostViewProps> = ({
     }
   };
 
+  // PRE-LOBBY BRIEFING SCREEN (Dark filmstrip & jumping popcorn How-to-Play guide)
+  if (
+    roomState.status === 'LOBBY' &&
+    briefingDismissedRoomCode !== roomState.roomCode
+  ) {
+    return (
+      <HostBriefingView
+        quizName={roomState.quizName}
+        roomCode={roomState.roomCode}
+        questionCount={roomState.questionCount}
+        timeLimitSeconds={roomState.timeLimitSeconds}
+        difficulty={roomState.difficulty}
+        participantCount={roomState.participants.length}
+        onContinue={() => setBriefingDismissedRoomCode(roomState.roomCode)}
+      />
+    );
+  }
+
   // LOBBY VIEW WITH RED CARPET & PHOTOGRAPHERS' FLASHES
   if (roomState.status === 'LOBBY') {
     const PAPARAZZI_FLASH_SPOTS = [
@@ -415,6 +441,7 @@ export const HostView: React.FC<HostViewProps> = ({
                 <Camera className="h-3.5 w-3.5 text-[#E5B454]" aria-hidden="true" />
                 <span>
                   Red Carpet Premiere Lobby <span aria-hidden="true">·</span>{' '}
+                  {roomState.difficulty} Difficulty <span aria-hidden="true">·</span>{' '}
                   {roomState.questionCount} Questions <span aria-hidden="true">·</span>{' '}
                   {roomState.timeLimitSeconds}s per Question <span aria-hidden="true">·</span> Max{' '}
                   {roomState.maxParticipants} Players
@@ -426,10 +453,21 @@ export const HostView: React.FC<HostViewProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => setBriefingDismissedRoomCode(null)}
+                className="inline-flex min-h-[50px] items-center gap-2 rounded-xl border border-[#3A2830] bg-[#161015]/90 px-4 py-2.5 text-sm font-medium text-[#F4F1EA] hover:border-[#E5B454]/60 hover:text-[#F5C55B] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <BookOpen className="h-4 w-4 text-[#E5B454]" aria-hidden="true" />
+                How to Play
+              </button>
               <SoundToggle className="min-h-[50px] rounded-xl px-4 text-sm bg-[#161015]/90" />
               <button
                 type="button"
-                onClick={onStartNext}
+                onClick={() => {
+                  unlockAudio();
+                  onStartNext();
+                }}
                 className="inline-flex min-h-[50px] items-center justify-center gap-2.5 rounded-xl bg-[#E5B454] px-7 py-3 text-base font-semibold text-[#0D0F14] hover:bg-[#EEBF66] transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-lg"
               >
                 <Play className="h-4 w-4 fill-current" aria-hidden="true" />
@@ -660,6 +698,22 @@ export const HostView: React.FC<HostViewProps> = ({
     );
   }
 
+  // OSCARS PREMIERE KICKOFF ANIMATION BEFORE QUESTION 1 COUNTDOWN
+  if (roomState.status === 'KICKOFF') {
+    return (
+      <KickoffSequence
+        quizName={roomState.quizName}
+        questionCount={roomState.questionCount}
+        participants={roomState.participants}
+        phaseEndsAt={roomState.phaseEndsAt}
+        clockOffsetMs={clockOffsetMs}
+        isHost={true}
+        connected={connected}
+        onSkip={onStartNext}
+      />
+    );
+  }
+
   // 5-QUESTION RACE STATUS CHECKPOINT VIEW
   if (roomState.status === 'STATUS' && roomState.raceStatus) {
     return (
@@ -804,7 +858,13 @@ export const HostView: React.FC<HostViewProps> = ({
   };
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+    <main
+      className={`mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8 lg:py-7 ${
+        roomState.status === 'COUNTDOWN' && q?.index === 0
+          ? 'animate-countdown-dissolve-in'
+          : ''
+      }`}
+    >
       {/* Shared Screen Top Control Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#232936] bg-[#161A22] px-5 py-4">
         <div className="min-w-0">
@@ -918,10 +978,15 @@ export const HostView: React.FC<HostViewProps> = ({
                 </p>
 
                 <div className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#E5B454]">
-                  {q.mode === 'MULTI_SELECT_CHARACTERS' ? (
+                  {q.mode === 'GUESS_CHARACTER_MOVIE' ? (
+                    <>
+                      <Sparkles className="h-4 w-4 text-[#E5B454]" aria-hidden="true" />
+                      <span className="text-[#E5B454]">In Character · Character &amp; Movie</span>
+                    </>
+                  ) : q.mode === 'MULTI_SELECT_CHARACTERS' ? (
                     <>
                       <UserCheck className="h-4 w-4 text-teal-400" aria-hidden="true" />
-                      <span className="text-teal-300">In Character · Check 1–4 Played</span>
+                      <span className="text-teal-300">Role Call · Check 1–4 Played</span>
                     </>
                   ) : q.mode === 'MATCH_ACTOR_MOVIE' ? (
                     <>
@@ -964,7 +1029,7 @@ export const HostView: React.FC<HostViewProps> = ({
                 </div>
 
                 <p className="mt-6 text-sm text-[#C8CFDE]">
-                  Get your device ready — question and burning filmstrip start in{' '}
+                  Get your device ready — 5-second question reading preview starts in{' '}
                   <strong className="font-mono text-[#E5B454]">{countdownSec}s</strong>!
                 </p>
               </div>
@@ -974,10 +1039,15 @@ export const HostView: React.FC<HostViewProps> = ({
                   {/* Question Header Row */}
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold">
-                      {q.mode === 'MULTI_SELECT_CHARACTERS' ? (
+                      {q.mode === 'GUESS_CHARACTER_MOVIE' ? (
+                        <>
+                          <Sparkles className="h-4 w-4 text-[#E5B454]" aria-hidden="true" />
+                          <span className="text-[#E5B454]">In Character · Character &amp; Movie</span>
+                        </>
+                      ) : q.mode === 'MULTI_SELECT_CHARACTERS' ? (
                         <>
                           <UserCheck className="h-4 w-4 text-teal-400" aria-hidden="true" />
-                          <span className="text-teal-300">In Character · Check 1–4 Played</span>
+                          <span className="text-teal-300">Role Call · Check 1–4 Played</span>
                         </>
                       ) : q.mode === 'MATCH_ACTOR_MOVIE' ? (
                         <>
@@ -1005,7 +1075,11 @@ export const HostView: React.FC<HostViewProps> = ({
                       )}
                     </div>
 
-                    {roomState.status === 'QUESTION' ? (
+                    {roomState.status === 'READING' ? (
+                      <span className="font-mono text-xs font-semibold text-sky-300 tabular-nums">
+                        Reading Preview · Options Locked
+                      </span>
+                    ) : roomState.status === 'QUESTION' ? (
                       <span className="font-mono text-xs font-semibold text-amber-300 tabular-nums">
                         Filmstrip Burning · {answeredCount}/{roomState.participants.length} locked
                       </span>
@@ -1020,6 +1094,16 @@ export const HostView: React.FC<HostViewProps> = ({
                       </span>
                     )}
                   </div>
+
+                  {/* 5-Second Reading Preview Bar before Answer Options & Timer Start */}
+                  {roomState.status === 'READING' && (
+                    <ReadingTimerBar
+                      phaseEndsAt={roomState.phaseEndsAt}
+                      clockOffsetMs={clockOffsetMs}
+                      durationSeconds={5}
+                      label="Read the Question · Options & Burning Filmstrip Start In"
+                    />
+                  )}
 
                   {/* Counter as a Burning Filmstrip with Audio (60fps RAF, zero parent re-renders) */}
                   {roomState.status === 'QUESTION' && (
@@ -1115,8 +1199,22 @@ export const HostView: React.FC<HostViewProps> = ({
                     <InCharacterActorBanner data={q.inCharacterData} />
                   )}
 
-                  {/* Device Answer Progress / Host Next Step Box (No Answers Shown) */}
-                  {roomState.status === 'QUESTION' ? (
+                  {q.mode === 'GUESS_CHARACTER_MOVIE' && q.characterMovieData && (
+                    <CharacterMoviePortraitStage
+                      data={q.characterMovieData}
+                      subtitle="Guess both the character and their movie on your device"
+                    />
+                  )}
+
+                  {/* Device Answer Progress / Reading Preview / Host Next Step Box (No Answers Shown) */}
+                  {roomState.status === 'READING' ? (
+                    <div className="mt-6 rounded-xl border border-sky-400/35 bg-sky-500/[0.06] p-4">
+                      <p className="text-xs font-medium text-sky-200">
+                        Giving participants 5 seconds to read the question — answer options and
+                        the burning filmstrip will start automatically.
+                      </p>
+                    </div>
+                  ) : roomState.status === 'QUESTION' ? (
                     <div className="mt-6 rounded-xl border border-[#232936] bg-[#0D0F14] p-4">
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-medium text-[#C8CFDE]">
@@ -1179,13 +1277,17 @@ export const HostView: React.FC<HostViewProps> = ({
                         : `After Question ${(q?.index ?? 0) + 1} of ${
                             q?.total ?? roomState.questionCount
                           } · Live Rank Movements`
-                      : roomState.status === 'QUESTION'
-                        ? `Question ${(q?.index ?? 0) + 1} in Progress · ${answeredCount}/${
-                            roomState.participants.length
-                          } Locked In`
-                        : `Entering Question ${(q?.index ?? 0) + 1} of ${
+                      : roomState.status === 'READING'
+                        ? `Question ${(q?.index ?? 0) + 1} of ${
                             q?.total ?? roomState.questionCount
-                          }`}
+                          } · 5s Reading Preview`
+                        : roomState.status === 'QUESTION'
+                          ? `Question ${(q?.index ?? 0) + 1} in Progress · ${answeredCount}/${
+                              roomState.participants.length
+                            } Locked In`
+                          : `Entering Question ${(q?.index ?? 0) + 1} of ${
+                              q?.total ?? roomState.questionCount
+                            }`}
                   </p>
                 </div>
               </div>
@@ -1411,6 +1513,10 @@ export const HostView: React.FC<HostViewProps> = ({
                             {roomState.status === 'COUNTDOWN' ? (
                               <p className="text-xs text-[#8D96AA] tabular-nums">
                                 {p.correctCount} correct so far
+                              </p>
+                            ) : roomState.status === 'READING' ? (
+                              <p className="mt-0.5 text-xs text-sky-300/90">
+                                Reading question...
                               </p>
                             ) : roomState.status === 'QUESTION' ? (
                               <p className="mt-0.5 flex items-center gap-1.5 text-xs">

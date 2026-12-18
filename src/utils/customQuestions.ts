@@ -83,14 +83,24 @@ export function loadCustomQuestions(): CustomHostQuestion[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (item): item is CustomHostQuestion =>
-        Boolean(item) &&
-        typeof item === 'object' &&
-        typeof item.uid === 'string' &&
-        typeof item.category === 'string' &&
-        typeof item.prompt === 'string'
-    );
+    return parsed
+      .filter(
+        (item): item is CustomHostQuestion =>
+          Boolean(item) &&
+          typeof item === 'object' &&
+          typeof item.uid === 'string' &&
+          typeof item.category === 'string' &&
+          typeof item.prompt === 'string'
+      )
+      .map((item) => ({
+        ...item,
+        category:
+          item.mode === 'MULTI_SELECT_CHARACTERS' && item.category === 'In Character'
+            ? 'Role Call'
+            : item.category,
+        difficulty:
+          (item.difficulty as string) === 'Medium' ? 'Normal' : item.difficulty,
+      }));
   } catch {
     return [];
   }

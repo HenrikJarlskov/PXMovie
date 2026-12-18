@@ -46,7 +46,9 @@ const QUESTION_TYPES: QuizCategory[] = [
   'Exempt from the Script',
   'Plot Summary',
   'Picture this',
+  'Role Call',
   'In Character',
+  'Posterchild',
 ];
 
 const STANDARD_TRIVIA_CATEGORIES = new Set<QuizCategory>([
@@ -56,7 +58,7 @@ const STANDARD_TRIVIA_CATEGORIES = new Set<QuizCategory>([
   'Fun Facts',
 ]);
 
-const DIFFICULTIES: QuizDifficulty[] = ['Easy', 'Medium', 'Hard'];
+const DIFFICULTIES: QuizDifficulty[] = ['Easy', 'Normal', 'Hard'];
 
 const SCRIPT_KINDS: Array<{ value: ScriptLine['kind']; label: string }> = [
   { value: 'heading', label: 'Scene Heading' },
@@ -108,7 +110,7 @@ export const CustomQuestionsView: React.FC<CustomQuestionsViewProps> = ({
 
   // Form fields
   const [category, setCategory] = useState<QuizCategory>('Movies');
-  const [difficulty, setDifficulty] = useState<QuizDifficulty>('Medium');
+  const [difficulty, setDifficulty] = useState<QuizDifficulty>('Normal');
   const [standardMode, setStandardMode] = useState<'SELECT_RIGHT' | 'REMOVE_WRONG'>(
     'SELECT_RIGHT'
   );
@@ -155,10 +157,17 @@ export const CustomQuestionsView: React.FC<CustomQuestionsViewProps> = ({
     [CustomMatchPair, CustomMatchPair, CustomMatchPair, CustomMatchPair]
   >(DEFAULT_MATCH_PAIRS.map((p) => ({ ...p })) as typeof DEFAULT_MATCH_PAIRS);
 
-  // In Character fields
+  // Role Call (actor checklist) fields
   const [inCharActorName, setInCharActorName] = useState('');
   const [inCharPortraitUrl, setInCharPortraitUrl] = useState('');
   const [inCharCorrectIndices, setInCharCorrectIndices] = useState<number[]>([0, 1]);
+
+  // In Character (portrait dual-guess: Character + Movie) fields
+  const [charMovieOptions, setCharMovieOptions] = useState<[string, string, string, string]>([
+    ...DEFAULT_OPTIONS,
+  ]);
+  const [charMovieCorrectIndex, setCharMovieCorrectIndex] = useState<0 | 1 | 2 | 3>(0);
+  const [charMovieYear, setCharMovieYear] = useState('');
 
   const [formError, setFormError] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
@@ -173,7 +182,7 @@ export const CustomQuestionsView: React.FC<CustomQuestionsViewProps> = ({
   const resetForm = (keepCategory = true) => {
     setEditingUid(null);
     if (!keepCategory) setCategory('Movies');
-    setDifficulty('Medium');
+    setDifficulty('Normal');
     setStandardMode('SELECT_RIGHT');
     setPrompt('');
     setOptions(['', '', '', '']);
@@ -204,6 +213,9 @@ export const CustomQuestionsView: React.FC<CustomQuestionsViewProps> = ({
     setInCharActorName('');
     setInCharPortraitUrl('');
     setInCharCorrectIndices([0, 1]);
+    setCharMovieOptions(['', '', '', '']);
+    setCharMovieCorrectIndex(0);
+    setCharMovieYear('');
     setFormError(null);
   };
 
@@ -270,7 +282,7 @@ export const CustomQuestionsView: React.FC<CustomQuestionsViewProps> = ({
       );
     }
 
-    if (q.category === 'In Character') {
+    if (q.category === 'Role Call') {
       setInCharActorName(q.inCharacterActorName ?? '');
       setInCharPortraitUrl(q.inCharacterPortraitUrl ?? '');
       setInCharCorrectIndices(
@@ -278,6 +290,17 @@ export const CustomQuestionsView: React.FC<CustomQuestionsViewProps> = ({
           ? [...q.inCharacterCorrectIndices]
           : [0]
       );
+    }
+
+    if (q.category === 'In Character') {
+      if (q.characterMovieOptions && q.characterMovieOptions.length === 4) {
+        setCharMovieOptions([...q.characterMovieOptions] as [string, string, string, string]);
+        setCharMovieCorrectIndex(q.characterMovieCorrectIndex ?? 0);
+      } else {
+        setCharMovieOptions(['', '', '', '']);
+        setCharMovieCorrectIndex(0);
+      }
+      setCharMovieYear(q.characterMovieYear ? String(q.characterMovieYear) : '');
     }
 
     setFormError(null);
@@ -382,7 +405,7 @@ export const CustomQuestionsView: React.FC<CustomQuestionsViewProps> = ({
             ? parsedYear
             : undefined,
       };
-    } else if (category === 'In Character') {
+    } else if (category === 'Role Call') {
       const actor = inCharActorName.trim();
       const cleanedOpts = options.map((o) => o.trim()) as [
         string,
@@ -418,6 +441,50 @@ export const CustomQuestionsView: React.FC<CustomQuestionsViewProps> = ({
       base.inCharacterActorName = actor;
       base.inCharacterPortraitUrl = trimmedPortrait || undefined;
       base.inCharacterCorrectIndices = sortedCorrect;
+    } else if (category === 'In Character') {
+      const trimmedImg = imageUrl.trim();
+      if (!trimmedImg) {
+        setFormError('Please provide a character portrait image URL for this In Character question.');
+        return;
+      }
+      if (!/^https?:\/\/|^\//i.test(trimmedImg)) {
+        setFormError('Character portrait URL must start with https:// or /.');
+        return;
+      }
+      const cleanedChars = options.map((o) => o.trim()) as [string, string, string, string];
+      const cleanedMovies = charMovieOptions.map((o) => o.trim()) as [
+        string,
+        string,
+        string,
+        string,
+      ];
+      if (cleanedChars.some((o) => !o)) {
+        setFormError('Please enter all 4 character options.');
+        return;
+      }
+      if (new Set(cleanedChars.map((o) => o.toLowerCase())).size !== 4) {
+        setFormError('All 4 character options must be unique.');
+        return;
+      }
+      if (cleanedMovies.some((o) => !o)) {
+        setFormError('Please enter all 4 movie options.');
+        return;
+      }
+      if (new Set(cleanedMovies.map((o) => o.toLowerCase())).size !== 4) {
+        setFormError('All 4 movie options must be unique.');
+        return;
+      }
+      const parsedYear = Number(charMovieYear);
+      base.mode = 'GUESS_CHARACTER_MOVIE';
+      base.imageUrl = trimmedImg;
+      base.options = cleanedChars;
+      base.correctIndex = correctIndex;
+      base.characterMovieOptions = cleanedMovies;
+      base.characterMovieCorrectIndex = charMovieCorrectIndex;
+      base.characterMovieYear =
+        Number.isInteger(parsedYear) && parsedYear >= 1880 && parsedYear <= 2100
+          ? parsedYear
+          : undefined;
     } else {
       // Standard 4-option categories: Trivia, Guess the Movie, Exempt from the Script, Plot Summary
       const cleanedOpts = options.map((o) => o.trim()) as [
@@ -440,10 +507,21 @@ export const CustomQuestionsView: React.FC<CustomQuestionsViewProps> = ({
         ? standardMode
         : 'SELECT_RIGHT';
 
-      if (category === 'Guess the Movie' || category === 'Picture this') {
+      if (
+        category === 'Guess the Movie' ||
+        category === 'Picture this' ||
+        category === 'Posterchild'
+      ) {
         const trimmedImg = imageUrl.trim();
-        if (category === 'Picture this' && !trimmedImg) {
-          setFormError('Please provide an image URL for this famous movie scene.');
+        if (
+          (category === 'Picture this' || category === 'Posterchild') &&
+          !trimmedImg
+        ) {
+          setFormError(
+            category === 'Posterchild'
+              ? 'Please provide a text-free poster image URL for this Posterchild question.'
+              : 'Please provide an image URL for this famous movie scene.'
+          );
           return;
         }
         if (trimmedImg) {
@@ -755,24 +833,32 @@ export const CustomQuestionsView: React.FC<CustomQuestionsViewProps> = ({
                             ? 'e.g. Which famous movie is jokingly summarized below?'
                             : category === 'Picture this'
                               ? 'e.g. Picture this: Which famous movie is this iconic scene from?'
-                              : category === 'In Character'
-                                ? 'e.g. Check every character that Tom Hanks has played on screen:'
-                                : 'Write your movie trivia question...'
+                              : category === 'Posterchild'
+                                ? 'e.g. Posterchild: Identify this movie from its textless poster:'
+                                : category === 'Role Call'
+                                  ? 'e.g. Check every character that Tom Hanks has played on screen:'
+                                  : category === 'In Character'
+                                    ? 'e.g. In Character: Identify both this famous film character and their movie:'
+                                    : 'Write your movie trivia question...'
                 }
                 className="mt-2 w-full rounded-xl border border-[#2C3344] bg-[#0D0F14] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-[#6E778B] focus:border-[#E5B454] focus:outline-none"
               />
             </div>
 
             {/* FORMAT-SPECIFIC FIELDS */}
-            {(category === 'Guess the Movie' || category === 'Picture this') && (
+            {(category === 'Guess the Movie' ||
+              category === 'Picture this' ||
+              category === 'Posterchild') && (
               <div>
                 <label
                   htmlFor="custom-image-url"
                   className="block text-xs font-semibold text-[#C8CFDE]"
                 >
-                  {category === 'Picture this'
-                    ? 'Famous Movie Scene Image URL (required, https:// or /)'
-                    : 'Movie Still Image URL (optional, https://)'}
+                  {category === 'Posterchild'
+                    ? 'Textless Movie Poster Image URL (required, https:// or /)'
+                    : category === 'Picture this'
+                      ? 'Famous Movie Scene Image URL (required, https:// or /)'
+                      : 'Movie Still Image URL (optional, https://)'}
                 </label>
                 <input
                   id="custom-image-url"
@@ -1144,8 +1230,8 @@ export const CustomQuestionsView: React.FC<CustomQuestionsViewProps> = ({
               </div>
             )}
 
-            {/* In Character Specific Fields (Actor + 1..4 Checkable Characters) */}
-            {category === 'In Character' && (
+            {/* Role Call Specific Fields (Actor + 1..4 Checkable Characters) */}
+            {category === 'Role Call' && (
               <div className="space-y-4 rounded-xl border border-[#232936] bg-[#0D0F14] p-4">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
@@ -1244,10 +1330,152 @@ export const CustomQuestionsView: React.FC<CustomQuestionsViewProps> = ({
               </div>
             )}
 
-            {/* Standard 4 Options (for Trivia, Guess the Movie, Picture this, Script Excerpt, Plot Summary) */}
+            {/* In Character Specific Fields (Character Portrait + 4 Characters + 4 Movies) */}
+            {category === 'In Character' && (
+              <div className="space-y-4 rounded-xl border border-[#232936] bg-[#0D0F14] p-4">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="sm:col-span-2">
+                    <label
+                      htmlFor="charmovie-portrait"
+                      className="block text-xs font-semibold text-[#C8CFDE]"
+                    >
+                      Character Portrait Image URL (required, https:// or /)
+                    </label>
+                    <input
+                      id="charmovie-portrait"
+                      type="text"
+                      value={imageUrl}
+                      onChange={(e) => setImageUrl(e.target.value)}
+                      placeholder="https://example.com/character-portrait.jpg"
+                      className="mt-1.5 min-h-[40px] w-full rounded-lg border border-[#2C3344] bg-[#161A22] px-3 text-sm text-[#F4F1EA] placeholder:text-[#6E778B] focus:border-[#E5B454] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="charmovie-year"
+                      className="block text-xs font-semibold text-[#C8CFDE]"
+                    >
+                      Movie Year (optional)
+                    </label>
+                    <input
+                      id="charmovie-year"
+                      type="number"
+                      value={charMovieYear}
+                      onChange={(e) => setCharMovieYear(e.target.value)}
+                      placeholder="e.g. 1989"
+                      className="mt-1.5 min-h-[40px] w-full rounded-lg border border-[#2C3344] bg-[#161A22] px-3 text-sm text-[#F4F1EA] placeholder:text-[#6E778B] focus:border-[#E5B454] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#C8CFDE]">
+                    1. 4 Character Options (select the correct character)
+                  </label>
+                  <div className="mt-2 space-y-2">
+                    {options.map((opt, idx) => {
+                      const isCorrect = correctIndex === idx;
+                      return (
+                        <div key={idx} className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setCorrectIndex(idx as 0 | 1 | 2 | 3)}
+                            aria-pressed={isCorrect}
+                            title="Mark as correct character"
+                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-bold transition-colors cursor-pointer ${
+                              isCorrect
+                                ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
+                                : 'border-[#2C3344] bg-[#161A22] text-[#8D96AA] hover:border-[#E5B454]'
+                            }`}
+                          >
+                            {isCorrect ? (
+                              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                            ) : (
+                              OPTION_LETTERS[idx]
+                            )}
+                          </button>
+                          <input
+                            type="text"
+                            value={opt}
+                            onChange={(e) => {
+                              const next = [...options] as [string, string, string, string];
+                              next[idx] = e.target.value;
+                              setOptions(next);
+                            }}
+                            placeholder={`Character ${OPTION_LETTERS[idx]}${
+                              isCorrect ? ' (Correct Character)' : ''
+                            }`}
+                            className={`min-h-[40px] flex-1 rounded-lg border px-3 text-sm text-[#F4F1EA] placeholder:text-[#6E778B] focus:outline-none ${
+                              isCorrect
+                                ? 'border-emerald-500/60 bg-emerald-500/10 focus:border-emerald-400'
+                                : 'border-[#2C3344] bg-[#161A22] focus:border-[#E5B454]'
+                            }`}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#C8CFDE]">
+                    2. 4 Movie Options (select the correct movie)
+                  </label>
+                  <div className="mt-2 space-y-2">
+                    {charMovieOptions.map((opt, idx) => {
+                      const isCorrect = charMovieCorrectIndex === idx;
+                      return (
+                        <div key={idx} className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setCharMovieCorrectIndex(idx as 0 | 1 | 2 | 3)}
+                            aria-pressed={isCorrect}
+                            title="Mark as correct movie"
+                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-bold transition-colors cursor-pointer ${
+                              isCorrect
+                                ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
+                                : 'border-[#2C3344] bg-[#161A22] text-[#8D96AA] hover:border-[#E5B454]'
+                            }`}
+                          >
+                            {isCorrect ? (
+                              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                            ) : (
+                              String(idx + 1)
+                            )}
+                          </button>
+                          <input
+                            type="text"
+                            value={opt}
+                            onChange={(e) => {
+                              const next = [...charMovieOptions] as [
+                                string,
+                                string,
+                                string,
+                                string,
+                              ];
+                              next[idx] = e.target.value;
+                              setCharMovieOptions(next);
+                            }}
+                            placeholder={`Movie ${idx + 1}${isCorrect ? ' (Correct Movie)' : ''}`}
+                            className={`min-h-[40px] flex-1 rounded-lg border px-3 text-sm text-[#F4F1EA] placeholder:text-[#6E778B] focus:outline-none ${
+                              isCorrect
+                                ? 'border-emerald-500/60 bg-emerald-500/10 focus:border-emerald-400'
+                                : 'border-[#2C3344] bg-[#161A22] focus:border-[#E5B454]'
+                            }`}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Standard 4 Options (for Trivia, Guess the Movie, Picture this, Posterchild, Script Excerpt, Plot Summary) */}
             {category !== 'Order these by' &&
               category !== 'Starred in this Movie' &&
               category !== 'Finish this Quote' &&
+              category !== 'Role Call' &&
               category !== 'In Character' && (
                 <div>
                   <label className="block text-xs font-semibold text-[#C8CFDE]">
@@ -1409,7 +1637,7 @@ export const CustomQuestionsView: React.FC<CustomQuestionsViewProps> = ({
                       Pairs: {q.matchPairs.map((p) => `${p.actor} (${p.movie})`).join(', ')}
                     </p>
                   )}
-                  {q.category === 'In Character' &&
+                  {q.category === 'Role Call' &&
                     q.inCharacterActorName &&
                     q.options &&
                     q.inCharacterCorrectIndices && (
@@ -1421,7 +1649,18 @@ export const CustomQuestionsView: React.FC<CustomQuestionsViewProps> = ({
                           .join(', ')}
                       </p>
                     )}
-                  {q.category !== 'In Character' &&
+                  {q.category === 'In Character' &&
+                    q.options &&
+                    typeof q.correctIndex === 'number' &&
+                    q.characterMovieOptions &&
+                    typeof q.characterMovieCorrectIndex === 'number' && (
+                      <p className="mt-2 text-xs text-emerald-300/90 truncate">
+                        {q.options[q.correctIndex]} —{' '}
+                        {q.characterMovieOptions[q.characterMovieCorrectIndex]}
+                      </p>
+                    )}
+                  {q.category !== 'Role Call' &&
+                    q.category !== 'In Character' &&
                     q.options &&
                     typeof q.correctIndex === 'number' && (
                       <p className="mt-2 text-xs text-emerald-300/90 truncate">

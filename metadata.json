@@ -1,6 +1,6 @@
 {
   "name": "PXMovie",
-  "description": "PXMovie — Host and play live multiplayer movie trivia quizzes with 500 validated questions across 12 formats including Picture this, In Character, Exempt from the Script, Plot Summary, Guess the Movie, Order these by, Finish this Quote, Starred in this Movie, Quick Rounds, and The Finale.",
+  "description": "PXMovie — Host and play live multiplayer movie trivia quizzes with 550 validated questions across 14 formats including In Character (character + movie portraits), Posterchild, Picture this, Role Call, Exempt from the Script, Plot Summary, Guess the Movie, Order these by, Finish this Quote, Starred in this Movie, a 5-second reading preview, Quick Rounds, and The Finale.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

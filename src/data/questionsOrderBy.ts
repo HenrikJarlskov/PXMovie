@@ -71,7 +71,7 @@ export const ORDER_BY_QUESTIONS: RawOrderQuestion[] = [
     fact: 'Spielberg invented the modern summer blockbuster with Jaws (1975), then raised the bar again with Raiders (1981), Jurassic Park (1993), and Saving Private Ryan (1998).',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     criterion: 'release_year',
     criterionLabel: 'Release Year',
     directionLabel: 'Oldest at top → Newest at bottom',
@@ -87,7 +87,7 @@ export const ORDER_BY_QUESTIONS: RawOrderQuestion[] = [
     fact: 'Memento broke Nolan onto the international stage in 2000, followed by The Prestige (2006), Inception (2010), and Interstellar (2014).',
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     criterion: 'release_year',
     criterionLabel: 'Release Year',
     directionLabel: 'Oldest at top → Newest at bottom',
@@ -103,7 +103,7 @@ export const ORDER_BY_QUESTIONS: RawOrderQuestion[] = [
     fact: 'Across nearly eight decades of cinema: Casablanca premiered in 1942, The Godfather in 1972, Schindler’s List in 1993, and Parasite in 2019.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     criterion: 'release_year',
     criterionLabel: 'Release Year',
     directionLabel: 'Oldest at top → Newest at bottom',
@@ -119,7 +119,7 @@ export const ORDER_BY_QUESTIONS: RawOrderQuestion[] = [
     fact: 'Alfred Hitchcock shocked audiences with Psycho in 1960, followed by The Exorcist (1973), Kubrick’s The Shining (1980), and Jordan Peele’s Get Out (2017).',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     criterion: 'release_year',
     criterionLabel: 'Release Year',
     directionLabel: 'Oldest at top → Newest at bottom',
@@ -155,7 +155,7 @@ export const ORDER_BY_QUESTIONS: RawOrderQuestion[] = [
     fact: 'Avengers: Endgame shattered the domestic opening weekend record at $357.1M, ahead of Spider-Man: No Way Home ($260.1M), Black Panther ($202.0M), and the original Iron Man ($98.6M).',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     criterion: 'premiere_revenue',
     criterionLabel: 'Premiere Revenue',
     directionLabel: 'Highest at top → Lowest at bottom',
@@ -171,7 +171,7 @@ export const ORDER_BY_QUESTIONS: RawOrderQuestion[] = [
     fact: 'The Force Awakens opened to a record $248.0M in 2015, followed by The Last Jedi ($220.0M), Rogue One ($155.1M), and The Phantom Menace ($64.8M in 1999).',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     criterion: 'premiere_revenue',
     criterionLabel: 'Premiere Revenue',
     directionLabel: 'Highest at top → Lowest at bottom',
@@ -187,7 +187,7 @@ export const ORDER_BY_QUESTIONS: RawOrderQuestion[] = [
     fact: 'Incredibles 2 holds the domestic animated premiere weekend crown at $182.7M, ahead of Inside Out 2 ($154.2M), Toy Story 3 ($110.3M), and 2001’s Shrek ($42.3M).',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     criterion: 'premiere_revenue',
     criterionLabel: 'Premiere Revenue',
     directionLabel: 'Highest at top → Lowest at bottom',
@@ -255,7 +255,7 @@ export const ORDER_BY_QUESTIONS: RawOrderQuestion[] = [
     fact: 'Titanic tied the all-time Oscar record with 11 wins, followed by Schindler’s List (7), Gladiator (5), and The Godfather (3).',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     criterion: 'oscars',
     criterionLabel: 'Number of Oscars',
     directionLabel: 'Most Oscars at top → Fewest at bottom',
@@ -287,7 +287,7 @@ export const ORDER_BY_QUESTIONS: RawOrderQuestion[] = [
     fact: 'Ben-Hur (1959) set the 11-Oscar benchmark, ahead of Lawrence of Arabia (7), The Sound of Music (5), and Casablanca (3).',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     criterion: 'oscars',
     criterionLabel: 'Number of Oscars',
     directionLabel: 'Most Oscars at top → Fewest at bottom',
@@ -371,7 +371,7 @@ export const ORDER_BY_QUESTIONS: RawOrderQuestion[] = [
     fact: 'Harry Potter adapted 7 books into 8 films, Twilight turned 4 books into 5 films, The Matrix has 4 live-action features, and Peter Jackson’s Lord of the Rings is a 3-film trilogy.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     criterion: 'series_count',
     criterionLabel: 'Movies in Series',
     directionLabel: 'Most movies at top → Fewest at bottom',
@@ -387,7 +387,7 @@ export const ORDER_BY_QUESTIONS: RawOrderQuestion[] = [
     fact: 'Police Academy ran for 7 theatrical comedies, Ice Age had 5 theatrical features, Pixar’s Cars spans 3 films, and The Incredibles has 2.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     criterion: 'series_count',
     criterionLabel: 'Movies in Series',
     directionLabel: 'Most movies at top → Fewest at bottom',
@@ -403,7 +403,7 @@ export const ORDER_BY_QUESTIONS: RawOrderQuestion[] = [
     fact: 'Michael Myers has stalked audiences across 13 Halloween films, Freddy Krueger appeared in 9 Nightmare on Elm Street movies, Jaws had 4 entries, and Andy Muschietti’s It is a 2-part duology.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     criterion: 'series_count',
     criterionLabel: 'Movies in Series',
     directionLabel: 'Most movies at top → Fewest at bottom',

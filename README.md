@@ -2,14 +2,16 @@
 
 Live multiplayer cinema trivia hosted on a shared screen and played on phones, tablets, or laptops over real-time WebSockets.
 
-PXMovie ships with **500 fact-checked movie trivia questions across 12 formats**, a spoiler-free Host display designed for TVs and projectors, a custom local question studio for hosts, synchronized Web Audio sound effects, and an awards-night podium finale with interactive 60fps canvas fireworks.
+PXMovie ships with **550 fact-checked movie trivia questions across 14 formats** categorized into **Easy**, **Normal**, and **Hard** tiers, a cinematic pre-lobby briefing screen, a 5-second question reading preview before options unlock, a spoiler-free Host display designed for TVs and projectors, a custom local question studio for hosts, synchronized Web Audio sound effects, and an awards-night podium finale with interactive 60fps canvas fireworks.
 
 ---
 
 ## Key Features
 
-- **Real-Time Multiplayer Rooms**: Hosts create a room with configurable length (`2–200` questions, default `50`), participant limit (`2–50`), and base timer (`5–30s`, default `20s`). Players join via 6-character room code, direct link, or QR code — no accounts required.
+- **Real-Time Multiplayer Rooms**: Hosts create a room with configurable difficulty (**Easy**, **Normal**, **Hard**), length (`2–200` questions, default `50`), participant limit (`2–50`), and base timer (`16–60s`, default `20s`). Players join via 6-character room code, direct link, or QR code — no accounts required.
+- **Pre-Lobby Quiz Briefing**: Opening a newly hosted room presents a dark-cinema briefing framed with 35mm filmstrip outlines and animated jumping popcorn explaining how to play and all 14 question formats before opening the Red Carpet Lobby.
 - **Red Carpet Lobby**: Waiting players strut across an animated red carpet with paparazzi camera flashes into the joined roster, complete with 20 animated movie-themed WebP personas and ephemeral lobby chat.
+- **5-Second Reading Preview**: After every question countdown, participants see the question and visual clues for 5 seconds before answer options appear and the burning filmstrip timer starts.
 - **Spoiler-Free Shared Host Screen**: Designed to cast or project to a room monitor. Displays the active question without revealing answers, a burning 35mm filmstrip countdown with live crackle audio, live standings with animated rank-up / rank-down transitions after each question, and Quiz Master controls to advance or nullify a disputed question (reverting its points).
 - **5-Question Race Status Checkpoints**: Every 5 questions, the room pauses on a race status board showing questions remaining, full standings, and top risers/slippers.
 - **Quick Rounds & The Finale**:
@@ -21,24 +23,26 @@ PXMovie ships with **500 fact-checked movie trivia questions across 12 formats**
 
 ---
 
-## Question Bank (500 Questions · 12 Formats)
+## Question Bank (550 Questions · 14 Formats · Easy / Normal / Hard)
 
-The built-in bank is validated on server startup for uniqueness and structural integrity:
+The built-in bank is validated on server startup for uniqueness, asset integrity, and difficulty categorization (`188 Easy`, `190 Normal`, `172 Hard`):
 
 | Format | Interaction | Built-in Count |
 | --- | --- | ---: |
-| **Picture this** | Identify the movie from an iconic still | 25 |
-| **In Character** | Select all characters (1–4) played by a featured actor | 25 |
-| **Exempt from the Script** | Identify the film from a screenplay excerpt | 50 |
-| **Plot Summary** | Guess the movie from a spoiler-free synopsis | 50 |
-| **Guess the Movie** | Audio, video-canvas, or picture clue round | 50 |
-| **Order these by** | Drag/reorder 4 films by release year, runtime, Oscars, or box office | 50 |
-| **Finish this Quote** | Complete an iconic movie line | 50 |
-| **Starred in this Movie** | Match 4 actors to their films | 50 |
-| **Movie History & Studios** | Multiple-choice & eliminate-3-wrong rounds | 38 |
-| **Directors & Cinematography** | Multiple-choice & eliminate-3-wrong rounds | 38 |
-| **Cast, Characters & Quotes** | Multiple-choice & eliminate-3-wrong rounds | 37 |
-| **Awards, Box Office & Soundtracks** | Multiple-choice & eliminate-3-wrong rounds | 37 |
+| **In Character** | Identify BOTH the iconic character and their movie from an AI portrait | 25 |
+| **Posterchild** | Guess the movie from a text-free AI movie poster | 25 |
+| **Picture this** | Identify the movie from an iconic scene still | 25 |
+| **Role Call** | Select all characters (1–4) played by a featured actor | 25 |
+| **Guess the Movie** | Picture, animated video-canvas, or audio motif clue | 50 |
+| **Order these by** | Drag/reorder 4 films by release year, revenue, Oscars, or series count | 25 |
+| **Finish this Quote** | Complete an iconic movie line | 25 |
+| **Exempt from the Script** | Identify the film from a screenplay excerpt | 20 |
+| **Plot Summary** | Guess the movie from a cheeky one-line plot summary | 20 |
+| **Starred in this Movie** | Match 4 actor portraits to their films | 10 |
+| **Actors** | Multiple-choice & eliminate-3-wrong rounds | 75 |
+| **Movies** | Multiple-choice & eliminate-3-wrong rounds | 75 |
+| **Instructors** | Multiple-choice & eliminate-3-wrong rounds | 75 |
+| **Fun Facts** | Multiple-choice & eliminate-3-wrong rounds | 75 |
 
 ---
 
@@ -56,8 +60,8 @@ The built-in bank is validated on server startup for uniqueness and structural i
 ├── public/                    # Static icons (favicon.svg)
 └── src/
     ├── App.tsx                # Top-level view routing & lazy view boundaries
-    ├── components/            # HostView, PlayerView, HomeView, FinalPodium, RaceStatusView, inputs & timers
-    ├── data/                  # 500 validated questions + 20 animated WebP avatars
+    ├── components/            # HostView, HostBriefingView, PlayerView, HomeView, FinalPodium, RaceStatusView, KickoffSequence & inputs
+    ├── data/                  # 550 validated questions + 20 animated WebP avatars
     ├── hooks/                 # WebSocket room sync, Wake Lock
     ├── types/                 # Shared TypeScript contracts (server & client)
     └── utils/                 # Audio engine, fireworks engine, custom local storage, PDF export

@@ -16,7 +16,7 @@ export interface RawScriptQuestion {
  */
 export const SCRIPT_EXCERPT_QUESTIONS: RawScriptQuestion[] = [
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which crime classic opens with this fast-food debate inside a moving car?',
     options: ['Pulp Fiction', 'Reservoir Dogs', 'Goodfellas', 'Heat'],
@@ -39,7 +39,7 @@ export const SCRIPT_EXCERPT_QUESTIONS: RawScriptQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Identify the sci-fi landmark from this icy conversation aboard a deep-space ship:',
     options: ['2001: A Space Odyssey', 'Interstellar', 'Solaris', 'Alien'],
@@ -201,7 +201,7 @@ export const SCRIPT_EXCERPT_QUESTIONS: RawScriptQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which psychological thriller begins its iconic cell-block meeting with this chilling test?',
     options: ['The Silence of the Lambs', 'Se7en', 'Shutter Island', 'Zodiac'],
@@ -220,7 +220,7 @@ export const SCRIPT_EXCERPT_QUESTIONS: RawScriptQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     mode: 'SELECT_RIGHT',
     prompt: 'Which 1995 neo-noir mystery drops its unforgettable twist in this customs-office scene?',
     options: ['The Usual Suspects', 'L.A. Confidential', 'Chinatown', 'Knives Out'],
@@ -238,7 +238,7 @@ export const SCRIPT_EXCERPT_QUESTIONS: RawScriptQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which cyberpunk classic stages this pivotal choice inside a dilapidated hotel room?',
     options: ['The Matrix', 'Blade Runner', 'Inception', 'Minority Report'],
@@ -256,7 +256,7 @@ export const SCRIPT_EXCERPT_QUESTIONS: RawScriptQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which Boston drama delivers this emotional breakthrough on a therapist’s couch?',
     options: ['Good Will Hunting', 'Dead Poets Society', 'A Beautiful Mind', 'Manchester by the Sea'],
@@ -277,7 +277,7 @@ export const SCRIPT_EXCERPT_QUESTIONS: RawScriptQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     mode: 'SELECT_RIGHT',
     prompt: 'Which sci-fi noir ends on a rain-soaked rooftop with this poetic final monologue?',
     options: ['Blade Runner', 'Ex Machina', 'Children of Men', 'Gattaca'],
@@ -297,7 +297,7 @@ export const SCRIPT_EXCERPT_QUESTIONS: RawScriptQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which dinosaur adventure warns against scientific hubris in this lunch-table scene?',
     options: ['Jurassic Park', 'Westworld', 'The Lost World', 'King Kong'],
@@ -377,7 +377,7 @@ export const SCRIPT_EXCERPT_QUESTIONS: RawScriptQuestion[] = [
     },
   },
   {
-    difficulty: 'Hard',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which 1990 Martin Scorsese crime classic turns a lighthearted dinner into sudden terror here?',
     options: ['Goodfellas', 'Casino', 'The Departed', 'Mean Streets'],

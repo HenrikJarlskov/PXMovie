@@ -70,7 +70,9 @@ function resolvePort(): number {
 
 const PORT = resolvePort();
 const MAX_LOBBY_CHAT_MESSAGES = 60;
+const KICKOFF_MS = 7200;
 const COUNTDOWN_MS = 3000;
+const READING_MS = 5000;
 const ACCURACY_BASE_POINTS = 1000;
 const MAX_SPEED_BONUS = 300;
 const PARTIAL_ELIMINATION_POINTS = 100;
@@ -95,6 +97,9 @@ interface InternalParticipant {
   lastMatchCount: number | null;
   submittedCharacters: number[] | null;
   lastCharacterExactMatches: number | null;
+  submittedCharacterIndex: number | null;
+  submittedMovieIndex: number | null;
+  lastCharacterMovieHits: number | null;
   answeredAtMs: number | null;
   lastPointsEarned: number;
   lastAccuracyPoints: number;
@@ -117,6 +122,7 @@ interface InternalParticipant {
     lastOrderMatches: number | null;
     lastMatchCount: number | null;
     lastCharacterExactMatches: number | null;
+    lastCharacterMovieHits: number | null;
   } | null;
 }
 
@@ -127,6 +133,7 @@ interface QuizRoom {
   questionCount: number;
   maxParticipants: number;
   timeLimitSeconds: number;
+  difficulty: QuizDifficulty;
   status: RoomStatus;
   questions: QuizQuestion[];
   currentQuestionIndex: number;
@@ -166,7 +173,9 @@ function safeSend(ws: WebSocket | null, payload: unknown) {
 
 function buildPublicParticipants(room: QuizRoom): ParticipantPublicState[] {
   const hideLiveRoundScore =
-    room.status === 'COUNTDOWN' || room.status === 'QUESTION';
+    room.status === 'COUNTDOWN' ||
+    room.status === 'READING' ||
+    room.status === 'QUESTION';
   const raw: Array<{ p: InternalParticipant; state: ParticipantPublicState }> = [];
 
   for (const p of room.participants.values()) {
@@ -195,6 +204,12 @@ function buildPublicParticipants(room: QuizRoom): ParticipantPublicState[] {
           room.status === 'REVEAL' ? p.submittedCharacters : null,
         lastCharacterExactMatches:
           room.status === 'REVEAL' ? p.lastCharacterExactMatches : null,
+        lastSubmittedCharacterIndex:
+          room.status === 'REVEAL' ? p.submittedCharacterIndex : null,
+        lastSubmittedMovieIndex:
+          room.status === 'REVEAL' ? p.submittedMovieIndex : null,
+        lastCharacterMovieHits:
+          room.status === 'REVEAL' ? p.lastCharacterMovieHits : null,
         rank: 1,
         previousRank: p.preQuestionRank,
         rankDelta: 0,
@@ -355,6 +370,7 @@ function buildSanitizedQuestion(
 ): SanitizedQuestion | null {
   if (
     room.status === 'LOBBY' ||
+    room.status === 'KICKOFF' ||
     room.status === 'STATUS' ||
     room.status === 'FINISHED' ||
     room.currentQuestionIndex < 0 ||
@@ -466,6 +482,19 @@ function buildSanitizedQuestion(
         : {}),
     };
   }
+  if (q.characterMovieData) {
+    base.characterMovieData = {
+      imageUrl: q.characterMovieData.imageUrl,
+      imageAlt: q.characterMovieData.imageAlt,
+      movieOptions: q.characterMovieData.movieOptions,
+      ...(includeAnswer
+        ? {
+            correctMovieIndex: q.characterMovieData.correctMovieIndex,
+            year: q.characterMovieData.year,
+          }
+        : {}),
+    };
+  }
   if (includeAnswer) {
     base.correctIndex = q.correctIndex;
     base.fact = q.fact;
@@ -481,6 +510,7 @@ function buildRoomState(room: QuizRoom): RoomPublicState {
     questionCount: room.questionCount,
     maxParticipants: room.maxParticipants,
     timeLimitSeconds: room.timeLimitSeconds,
+    difficulty: room.difficulty,
     status: room.status,
     currentQuestionIndex: room.currentQuestionIndex,
     phaseEndsAt: room.phaseEndsAt,
@@ -527,6 +557,8 @@ function broadcastRoomState(room: QuizRoom) {
         submittedOrder: p.submittedOrder,
         submittedMatches: p.submittedMatches,
         submittedCharacters: p.submittedCharacters,
+        submittedCharacterIndex: p.submittedCharacterIndex,
+        submittedMovieIndex: p.submittedMovieIndex,
         state,
       });
     }
@@ -568,6 +600,9 @@ function resetPerQuestionState(room: QuizRoom) {
     p.lastMatchCount = null;
     p.submittedCharacters = null;
     p.lastCharacterExactMatches = null;
+    p.submittedCharacterIndex = null;
+    p.submittedMovieIndex = null;
+    p.lastCharacterMovieHits = null;
     p.answeredAtMs = null;
     p.lastPointsEarned = 0;
     p.lastAccuracyPoints = 0;
@@ -628,6 +663,38 @@ function startQuestionPhase(room: QuizRoom) {
   }, durationMs);
 }
 
+function startKickoffPhase(room: QuizRoom) {
+  clearRoomTimer(room);
+  resetPerQuestionState(room);
+  // Ephemeral lobby chat is cleared as soon as the quiz starts
+  if (room.lobbyChat.length > 0) {
+    room.lobbyChat = [];
+  }
+  room.currentQuestionIndex = 0;
+  const now = Date.now();
+  room.status = 'KICKOFF';
+  room.phaseStartedAt = now;
+  room.phaseEndsAt = now + KICKOFF_MS;
+  broadcastRoomState(room);
+
+  room.timerHandle = setTimeout(() => {
+    startCountdownForQuestion(room, 0);
+  }, KICKOFF_MS);
+}
+
+function startReadingPhase(room: QuizRoom) {
+  clearRoomTimer(room);
+  const now = Date.now();
+  room.status = 'READING';
+  room.phaseStartedAt = now;
+  room.phaseEndsAt = now + READING_MS;
+  broadcastRoomState(room);
+
+  room.timerHandle = setTimeout(() => {
+    startQuestionPhase(room);
+  }, READING_MS);
+}
+
 function startCountdownForQuestion(room: QuizRoom, nextIndex: number) {
   clearRoomTimer(room);
   resetPerQuestionState(room);
@@ -643,7 +710,7 @@ function startCountdownForQuestion(room: QuizRoom, nextIndex: number) {
   broadcastRoomState(room);
 
   room.timerHandle = setTimeout(() => {
-    startQuestionPhase(room);
+    startReadingPhase(room);
   }, COUNTDOWN_MS);
 }
 
@@ -869,9 +936,11 @@ async function bootstrap() {
     'Exempt from the Script',
     'Plot Summary',
     'Picture this',
+    'Role Call',
     'In Character',
+    'Posterchild',
   ]);
-  const VALID_DIFFICULTIES = new Set<QuizDifficulty>(['Easy', 'Medium', 'Hard']);
+  const VALID_DIFFICULTIES = new Set<QuizDifficulty>(['Easy', 'Normal', 'Hard']);
   const VALID_SCRIPT_KINDS = new Set<ScriptLine['kind']>([
     'heading',
     'action',
@@ -958,9 +1027,10 @@ async function bootstrap() {
       const category = VALID_CATEGORIES.has(raw.category as QuizCategory)
         ? (raw.category as QuizCategory)
         : 'Movies';
-      const difficulty = VALID_DIFFICULTIES.has(raw.difficulty as QuizDifficulty)
-        ? (raw.difficulty as QuizDifficulty)
-        : 'Medium';
+      const rawDiff = (raw.difficulty as string) === 'Medium' ? 'Normal' : raw.difficulty;
+      const difficulty = VALID_DIFFICULTIES.has(rawDiff as QuizDifficulty)
+        ? (rawDiff as QuizDifficulty)
+        : 'Normal';
       const prompt = cleanText(raw.prompt, 240);
       if (!prompt) continue;
       const fact = cleanText(raw.fact, 320) || 'Custom host question.';
@@ -1116,8 +1186,8 @@ async function bootstrap() {
         continue;
       }
 
-      // 2b. "In Character" multi-select checkbox questions
-      if (category === 'In Character' || raw.mode === 'MULTI_SELECT_CHARACTERS') {
+      // 2b. "Role Call" multi-select checkbox questions (also supports legacy 'In Character' + MULTI_SELECT_CHARACTERS)
+      if (category === 'Role Call' || raw.mode === 'MULTI_SELECT_CHARACTERS') {
         const actorName = cleanText(raw.inCharacterActorName, 80);
         const rawOpts = Array.isArray(raw.options) ? raw.options : [];
         const rawCorrectList = Array.isArray(raw.inCharacterCorrectIndices)
@@ -1158,7 +1228,7 @@ async function bootstrap() {
         const safePortrait = sanitizeSafeUrl(raw.inCharacterPortraitUrl) ?? '';
         results.push({
           id,
-          category: 'In Character',
+          category: 'Role Call',
           difficulty,
           mode: 'MULTI_SELECT_CHARACTERS',
           prompt,
@@ -1173,6 +1243,81 @@ async function bootstrap() {
             initials: makeInitials(actorName),
             correctIndices,
             characterNotes,
+          },
+        });
+        continue;
+      }
+
+      // 2c. "In Character" portrait dual-guess (Character + Movie)
+      if (category === 'In Character' || raw.mode === 'GUESS_CHARACTER_MOVIE') {
+        const safeImg = sanitizeSafeUrl(raw.imageUrl);
+        const rawCharOpts = Array.isArray(raw.options) ? raw.options : [];
+        const rawMovieOpts = Array.isArray(raw.characterMovieOptions)
+          ? raw.characterMovieOptions
+          : [];
+        const rawCharCorrect = Number(raw.correctIndex);
+        const rawMovieCorrect = Number(raw.characterMovieCorrectIndex);
+        if (
+          !safeImg ||
+          rawCharOpts.length !== 4 ||
+          rawMovieOpts.length !== 4 ||
+          !Number.isInteger(rawCharCorrect) ||
+          rawCharCorrect < 0 ||
+          rawCharCorrect > 3 ||
+          !Number.isInteger(rawMovieCorrect) ||
+          rawMovieCorrect < 0 ||
+          rawMovieCorrect > 3
+        ) {
+          continue;
+        }
+        const cleanedChars = rawCharOpts.map((o) => cleanText(o, 120));
+        const cleanedMovies = rawMovieOpts.map((o) => cleanText(o, 120));
+        if (cleanedChars.some((o) => !o) || cleanedMovies.some((o) => !o)) continue;
+        if (new Set(cleanedChars.map((o) => o.toLowerCase())).size !== 4) continue;
+        if (new Set(cleanedMovies.map((o) => o.toLowerCase())).size !== 4) continue;
+
+        const shuffleTagged = (list: string[], correctIdx: number) => {
+          const tagged = list.map((text, idx) => ({ text, ok: idx === correctIdx }));
+          for (let k = tagged.length - 1; k > 0; k--) {
+            const j = Math.floor(Math.random() * (k + 1));
+            const tmp = tagged[k];
+            tagged[k] = tagged[j];
+            tagged[j] = tmp;
+          }
+          return {
+            items: [tagged[0].text, tagged[1].text, tagged[2].text, tagged[3].text] as [
+              string,
+              string,
+              string,
+              string,
+            ],
+            correct: tagged.findIndex((t) => t.ok) as 0 | 1 | 2 | 3,
+          };
+        };
+
+        const charShuffled = shuffleTagged(cleanedChars, rawCharCorrect);
+        const movieShuffled = shuffleTagged(cleanedMovies, rawMovieCorrect);
+
+        results.push({
+          id,
+          category: 'In Character',
+          difficulty,
+          mode: 'GUESS_CHARACTER_MOVIE',
+          prompt,
+          options: charShuffled.items,
+          correctIndex: charShuffled.correct,
+          fact,
+          characterMovieData: {
+            imageUrl: safeImg,
+            imageAlt: 'Custom character portrait clue',
+            movieOptions: movieShuffled.items,
+            correctMovieIndex: movieShuffled.correct,
+            year:
+              typeof raw.characterMovieYear === 'number' &&
+              raw.characterMovieYear >= 1880 &&
+              raw.characterMovieYear <= 2100
+                ? Math.floor(raw.characterMovieYear)
+                : undefined,
           },
         });
         continue;
@@ -1226,17 +1371,25 @@ async function bootstrap() {
         fact,
       };
 
-      if (category === 'Guess the Movie' || category === 'Picture this') {
+      if (
+        category === 'Guess the Movie' ||
+        category === 'Picture this' ||
+        category === 'Posterchild'
+      ) {
         const safeImg = sanitizeSafeUrl(raw.imageUrl);
-        if (category === 'Picture this' && !safeImg) continue;
+        if ((category === 'Picture this' || category === 'Posterchild') && !safeImg) {
+          continue;
+        }
         if (safeImg) {
           built.media = {
             type: 'picture',
             imageUrl: safeImg,
             imageAlt:
-              category === 'Picture this'
-                ? 'Custom famous movie scene still'
-                : 'Custom movie still clue',
+              category === 'Posterchild'
+                ? 'Custom textless movie poster'
+                : category === 'Picture this'
+                  ? 'Custom famous movie scene still'
+                  : 'Custom movie still clue',
           };
         }
       } else if (category === 'Finish this Quote' && raw.quoteData) {
@@ -1300,9 +1453,13 @@ async function bootstrap() {
     return results;
   }
 
-  function buildQuizDeck(questionCount: number, customList: QuizQuestion[]): QuizQuestion[] {
+  function buildQuizDeck(
+    questionCount: number,
+    customList: QuizQuestion[],
+    difficulty: QuizDifficulty
+  ): QuizQuestion[] {
     if (customList.length === 0) {
-      return sampleQuizQuestions(questionCount);
+      return sampleQuizQuestions(questionCount, difficulty);
     }
     const shuffledCustom = [...customList];
     for (let i = shuffledCustom.length - 1; i > 0; i--) {
@@ -1313,7 +1470,8 @@ async function bootstrap() {
     }
     const chosenCustom = shuffledCustom.slice(0, questionCount);
     const remainingCount = Math.max(0, questionCount - chosenCustom.length);
-    const builtInFill = remainingCount > 0 ? sampleQuizQuestions(remainingCount) : [];
+    const builtInFill =
+      remainingCount > 0 ? sampleQuizQuestions(remainingCount, difficulty) : [];
     const deck = [...chosenCustom, ...builtInFill];
 
     // Shuffle combined deck so custom questions blend naturally across the game
@@ -1324,13 +1482,14 @@ async function bootstrap() {
       deck[j] = tmp;
     }
 
-    // Keep sound-clip, drag-to-order, and actor-matching questions off Quick Round slots (10, 20, ...)
+    // Keep sound-clip, drag-to-order, actor-matching, multi-select, and dual-guess questions off Quick Round slots (10, 20, ...)
     for (let i = 0; i < deck.length; i++) {
       const unsuitable =
         deck[i].media?.type === 'sound' ||
         deck[i].mode === 'ORDER_ITEMS' ||
         deck[i].mode === 'MATCH_ACTOR_MOVIE' ||
-        deck[i].mode === 'MULTI_SELECT_CHARACTERS';
+        deck[i].mode === 'MULTI_SELECT_CHARACTERS' ||
+        deck[i].mode === 'GUESS_CHARACTER_MOVIE';
       if ((i + 1) % 10 === 0 && unsuitable) {
         const swapIdx = deck.findIndex(
           (q, idx) =>
@@ -1338,7 +1497,8 @@ async function bootstrap() {
             q.media?.type !== 'sound' &&
             q.mode !== 'ORDER_ITEMS' &&
             q.mode !== 'MATCH_ACTOR_MOVIE' &&
-            q.mode !== 'MULTI_SELECT_CHARACTERS'
+            q.mode !== 'MULTI_SELECT_CHARACTERS' &&
+            q.mode !== 'GUESS_CHARACTER_MOVIE'
         );
         if (swapIdx !== -1) {
           const tmp = deck[i];
@@ -1364,14 +1524,19 @@ async function bootstrap() {
       Math.min(50, Math.floor(Number(body.maxParticipants) || 20))
     );
     const timeLimitSeconds = Math.max(
-      5,
-      Math.min(30, Math.floor(Number(body.timeLimitSeconds) || 20))
+      16,
+      Math.min(60, Math.floor(Number(body.timeLimitSeconds) || 20))
     );
+    const difficulty: QuizDifficulty = VALID_DIFFICULTIES.has(
+      body.difficulty as QuizDifficulty
+    )
+      ? (body.difficulty as QuizDifficulty)
+      : 'Normal';
 
     const roomCode = generateRoomCode();
     const hostToken = crypto.randomBytes(16).toString('hex');
     const customQuestions = sanitizeCustomQuestions(body.customQuestions);
-    const questions = buildQuizDeck(questionCount, customQuestions);
+    const questions = buildQuizDeck(questionCount, customQuestions, difficulty);
 
     const room: QuizRoom = {
       roomCode,
@@ -1380,6 +1545,7 @@ async function bootstrap() {
       questionCount: questions.length,
       maxParticipants,
       timeLimitSeconds,
+      difficulty,
       status: 'LOBBY',
       questions,
       currentQuestionIndex: -1,
@@ -1424,6 +1590,7 @@ async function bootstrap() {
       maxParticipants: room.maxParticipants,
       participantCount: room.participants.size,
       timeLimitSeconds: room.timeLimitSeconds,
+      difficulty: room.difficulty,
       status: room.status,
     });
   });
@@ -1522,6 +1689,8 @@ async function bootstrap() {
           return;
         }
         if (room.status === 'LOBBY') {
+          startKickoffPhase(room);
+        } else if (room.status === 'KICKOFF') {
           startCountdownForQuestion(room, 0);
         } else if (room.status === 'REVEAL') {
           const completedCount = room.currentQuestionIndex + 1;
@@ -1601,6 +1770,7 @@ async function bootstrap() {
               lastOrderMatches: p.lastOrderMatches,
               lastMatchCount: p.lastMatchCount,
               lastCharacterExactMatches: p.lastCharacterExactMatches,
+              lastCharacterMovieHits: p.lastCharacterMovieHits,
             };
             p.score = p.preQuestionScore;
             p.correctCount = p.preQuestionCorrectCount;
@@ -1612,6 +1782,7 @@ async function bootstrap() {
             p.lastOrderMatches = null;
             p.lastMatchCount = null;
             p.lastCharacterExactMatches = null;
+            p.lastCharacterMovieHits = null;
             p.hasAnswered = true;
           }
           room.currentQuestionNeutralized = true;
@@ -1640,6 +1811,8 @@ async function bootstrap() {
               p.lastMatchCount = p.postQuestionSnapshot.lastMatchCount;
               p.lastCharacterExactMatches =
                 p.postQuestionSnapshot.lastCharacterExactMatches;
+              p.lastCharacterMovieHits =
+                p.postQuestionSnapshot.lastCharacterMovieHits;
               p.postQuestionSnapshot = null;
             }
           }
@@ -1719,6 +1892,8 @@ async function bootstrap() {
             submittedOrder: existing.submittedOrder,
             submittedMatches: existing.submittedMatches,
             submittedCharacters: existing.submittedCharacters,
+            submittedCharacterIndex: existing.submittedCharacterIndex,
+            submittedMovieIndex: existing.submittedMovieIndex,
             state: buildRoomState(room),
           });
           broadcastRoomState(room);
@@ -1765,6 +1940,9 @@ async function bootstrap() {
           lastMatchCount: null,
           submittedCharacters: null,
           lastCharacterExactMatches: null,
+          submittedCharacterIndex: null,
+          submittedMovieIndex: null,
+          lastCharacterMovieHits: null,
           answeredAtMs: null,
           lastPointsEarned: 0,
           lastAccuracyPoints: 0,
@@ -1790,6 +1968,8 @@ async function bootstrap() {
           submittedOrder: null,
           submittedMatches: null,
           submittedCharacters: null,
+          submittedCharacterIndex: null,
+          submittedMovieIndex: null,
           state: buildRoomState(room),
         });
         broadcastRoomState(room);
@@ -1965,6 +2145,64 @@ async function bootstrap() {
             room.questions.length
           );
           const partial = 3 * PARTIAL_ORDER_SLOT_POINTS * multiplier;
+          participant.score += partial;
+          participant.streak = 0;
+          participant.lastPointsEarned = partial;
+          participant.lastAccuracyPoints = partial;
+          participant.lastSpeedBonus = 0;
+          participant.lastWasCorrect = false;
+          participant.hasAnswered = true;
+          participant.answeredAtMs = now;
+        } else {
+          markWrong(participant, now);
+        }
+
+        broadcastRoomState(room);
+        checkAllConnectedAnswered(room);
+        return;
+      }
+
+      if (type === 'player:submit_character_movie') {
+        const participantId = String(msg.participantId || boundParticipantId || '');
+        const characterIndex = Number(msg.characterIndex);
+        const movieIndex = Number(msg.movieIndex);
+        const participant = room.participants.get(participantId);
+        if (!participant || room.status !== 'QUESTION' || participant.hasAnswered) return;
+
+        const q = room.questions[room.currentQuestionIndex];
+        const correctMovieIndex = q?.characterMovieData?.correctMovieIndex;
+        if (!q || q.mode !== 'GUESS_CHARACTER_MOVIE' || typeof correctMovieIndex !== 'number') {
+          return;
+        }
+        if (
+          !Number.isInteger(characterIndex) ||
+          characterIndex < 0 ||
+          characterIndex > 3 ||
+          !Number.isInteger(movieIndex) ||
+          movieIndex < 0 ||
+          movieIndex > 3
+        ) {
+          return;
+        }
+
+        const now = Date.now();
+        participant.submittedCharacterIndex = characterIndex;
+        participant.submittedMovieIndex = movieIndex;
+        participant.selectedIndex = characterIndex;
+
+        const hits =
+          (characterIndex === q.correctIndex ? 1 : 0) +
+          (movieIndex === correctMovieIndex ? 1 : 0);
+        participant.lastCharacterMovieHits = hits;
+
+        if (hits === 2) {
+          awardCorrect(room, participant, now);
+        } else if (hits === 1) {
+          const multiplier = getRoundPointMultiplier(
+            room.currentQuestionIndex,
+            room.questions.length
+          );
+          const partial = Math.round(ACCURACY_BASE_POINTS * 0.5) * multiplier;
           participant.score += partial;
           participant.streak = 0;
           participant.lastPointsEarned = partial;

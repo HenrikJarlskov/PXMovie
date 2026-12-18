@@ -1,9 +1,31 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Clock, Flame, Layers, PlusCircle, Users, Sparkles, X } from 'lucide-react';
+import { ArrowRight, Clock, Flame, Gauge, Layers, PlusCircle, Users, Sparkles, X } from 'lucide-react';
 import { FUNNY_AVATARS } from '../data/avatars';
 import { AvatarImage } from './AvatarImage';
 import { getActiveCustomQuestions } from '../utils/customQuestions';
-import type { CreateQuizPayload } from '../types/quiz';
+import type { CreateQuizPayload, QuizDifficulty } from '../types/quiz';
+
+const DIFFICULTY_OPTIONS: Array<{
+  value: QuizDifficulty;
+  label: string;
+  hint: string;
+}> = [
+  {
+    value: 'Easy',
+    label: 'Easy',
+    hint: 'Blockbusters & household favorites everyone knows',
+  },
+  {
+    value: 'Normal',
+    label: 'Normal',
+    hint: 'Beloved classics & cinema hits for movie fans',
+  },
+  {
+    value: 'Hard',
+    label: 'Hard',
+    hint: 'Deep cuts, cult cinema & cinephile challenges',
+  },
+];
 
 interface GuideStep {
   step: string;
@@ -26,7 +48,7 @@ const HOW_TO_PLAY_STEPS: GuideStep[] = [
     step: '02',
     title: 'Answering Questions',
     description:
-      'Race the clock across 12 movie formats—pick right answers, spot famous movie scenes, check off characters played by stars, decode scripts & funny plots, rank films, match cast portraits, and survive the 2× Finale.',
+      'Race the clock across 13 movie formats—spot textless posters & famous scenes, check off characters played by stars, decode scripts & funny plots, rank films, match cast portraits, and survive the 2× Finale.',
     imageSrc: '/src/assets/images/guide_mobile_answering_1795273745646.jpg',
     imageAlt: 'Mobile screenshot of answering a live movie trivia question against the timer',
   },
@@ -64,6 +86,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const [questionCount, setQuestionCount] = useState(50);
   const [maxParticipants, setMaxParticipants] = useState(20);
   const [timeLimitSeconds, setTimeLimitSeconds] = useState(20);
+  const [difficulty, setDifficulty] = useState<QuizDifficulty>('Normal');
   const [includeCustom, setIncludeCustom] = useState(true);
   const [joinCode, setJoinCode] = useState('');
   const [activeGuideStep, setActiveGuideStep] = useState<GuideStep | null>(null);
@@ -91,6 +114,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       questionCount,
       maxParticipants,
       timeLimitSeconds,
+      difficulty,
       ...(localCustom.length > 0 ? { customQuestions: localCustom } : {}),
     });
   };
@@ -130,7 +154,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-[#C4CBD8]">
               Configure your room, share a single join link, and pace every round as Quiz Master.
-              Play across 12 interactive cinema formats culminating in a blazing 2× Finale for the
+              Play across 13 interactive cinema formats culminating in a blazing 2× Finale for the
               final 10% of questions.
             </p>
           </div>
@@ -183,6 +207,50 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     placeholder="e.g. Oscar Night Showdown"
                     className="mt-2 min-h-[48px] w-full rounded-xl border border-[#2C3344] bg-[#0D0F14] px-4 text-base text-[#F4F1EA] placeholder:text-[#6E778B] focus:border-[#E5B454] focus:outline-none"
                   />
+                </div>
+
+                {/* Difficulty Selector */}
+                <div>
+                  <div className="flex items-center justify-between text-sm">
+                    <span
+                      id="difficulty-label"
+                      className="flex items-center gap-2 font-medium text-[#F4F1EA]"
+                    >
+                      <Gauge className="h-4 w-4 text-[#E5B454]" aria-hidden="true" />
+                      Difficulty
+                    </span>
+                    <span className="font-mono text-sm font-bold text-[#E5B454]">
+                      {difficulty}
+                    </span>
+                  </div>
+                  <div
+                    role="radiogroup"
+                    aria-labelledby="difficulty-label"
+                    className="mt-2.5 grid grid-cols-3 gap-1.5 rounded-xl border border-[#2C3344] bg-[#0D0F14] p-1"
+                  >
+                    {DIFFICULTY_OPTIONS.map((opt) => {
+                      const active = difficulty === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => setDifficulty(opt.value)}
+                          className={`min-h-[42px] rounded-lg px-3 py-2 text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                            active
+                              ? 'bg-[#E5B454] text-[#0D0F14]'
+                              : 'text-[#A4ACBC] hover:bg-[#161A22] hover:text-[#F4F1EA]'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-1.5 text-xs text-[#8D96AA]">
+                    {DIFFICULTY_OPTIONS.find((o) => o.value === difficulty)?.hint}
+                  </p>
                 </div>
 
                 {/* Number of Questions */}
@@ -271,17 +339,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <input
                     id="time-limit"
                     type="range"
-                    min={5}
-                    max={30}
+                    min={16}
+                    max={60}
                     step={1}
                     value={timeLimitSeconds}
                     onChange={(e) => setTimeLimitSeconds(Number(e.target.value))}
                     className="mt-2.5 w-full cursor-pointer"
                   />
                   <div className="mt-1 flex justify-between text-xs text-[#6E778B] tabular-nums">
-                    <span>5s fast</span>
-                    <span>20s default</span>
-                    <span>30s relaxed</span>
+                    <span>16s fast</span>
+                    <span>38s steady</span>
+                    <span>60s relaxed</span>
                   </div>
                 </div>
 

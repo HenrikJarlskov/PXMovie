@@ -205,7 +205,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
 
   // MEDIUM (25)
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which Danish film instructor directed Another Round (2020), The Hunt (2012), and Festen (1998)?',
     options: ['Lars von Trier', 'Thomas Vinterberg', 'Susanne Bier', 'Nicolas Winding Refn'],
@@ -213,7 +213,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Thomas Vinterberg received an Academy Award nomination for Best Director for Another Round.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Who directed Gravity (2013), Roma (2018), and Harry Potter and the Prisoner of Azkaban (2004)?',
     options: ['Alejandro G. Iñárritu', 'Alfonso Cuarón', 'Guillermo del Toro', 'Carlos Reygadas'],
@@ -221,7 +221,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Alfonso Cuarón became the first Latin American director to win Best Director at the Oscars.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which sibling directing duo made Fargo (1996), The Big Lebowski (1998), and No Country for Old Men (2007)?',
     options: ['The Wachowskis', 'Joel and Ethan Coen', 'The Safdie Brothers', 'Anthony and Joe Russo'],
@@ -229,7 +229,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'The Coen brothers often edit their own films under the shared pseudonym Roderick Jaynes.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Who became the first woman to win the Academy Award for Best Director for The Hurt Locker (2008)?',
     options: ['Jane Campion', 'Kathryn Bigelow', 'Sofia Coppola', 'Chloé Zhao'],
@@ -237,7 +237,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Kathryn Bigelow also directed Point Break (1991) and Zero Dark Thirty (2012).',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Which director helmed There Will Be Blood (2007), Boogie Nights (1997), and Magnolia (1999)?',
     options: ['Wes Anderson', 'Paul Thomas Anderson', 'Spike Jonze', 'Charlie Kaufman'],
@@ -245,7 +245,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Paul Thomas Anderson is one of only a few directors to win Best Director at Cannes, Berlin, and Venice.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Who directed Pan’s Labyrinth (2006) and The Shape of Water (2017)?',
     options: ['Alfonso Cuarón', 'Guillermo del Toro', 'Robert Rodriguez', 'Pedro Almodóvar'],
@@ -253,7 +253,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Guillermo del Toro also won the Best Animated Feature Oscar for his stop-motion Pinocchio (2022).',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which filmmaker directed The Matrix (1999) together as siblings?',
     options: ['The Coen Brothers', 'Lana and Lilly Wachowski', 'The Duffer Brothers', 'The Russo Brothers'],
@@ -261,7 +261,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'The Wachowskis drew inspiration from cyberpunk manga, Hong Kong action cinema, and Baudrillard.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Who directed The Truman Show (1998) and Dead Poets Society (1989)?',
     options: ['Bruce Beresford', 'Peter Weir', 'Barry Levinson', 'Rob Reiner'],
@@ -269,7 +269,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Australian director Peter Weir also directed Master and Commander: The Far Side of the World (2003).',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which director helmed Do the Right Thing (1989), Malcolm X (1992), and BlacKkKlansman (2018)?',
     options: ['John Singleton', 'Spike Lee', 'Steve McQueen', 'Barry Jenkins'],
@@ -277,7 +277,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Spike Lee’s production company is called 40 Acres and a Mule Filmworks.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Who directed Birdman (2014) and The Revenant (2015), winning back-to-back Best Director Oscars?',
     options: ['Alfonso Cuarón', 'Alejandro G. Iñárritu', 'Guillermo del Toro', 'Emmanuel Lubezki'],
@@ -285,7 +285,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Iñárritu joined John Ford and Joseph L. Mankiewicz as the only directors to win consecutive Best Director Oscars.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Which Danish director created Dancer in the Dark (2000), Dogville (2003), and Melancholia (2011)?',
     options: ['Thomas Vinterberg', 'Lars von Trier', 'Anders Thomas Jensen', 'Bille August'],
@@ -293,7 +293,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Lars von Trier co-authored the Dogme 95 manifesto with Thomas Vinterberg in Copenhagen.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Who directed The Shawshank Redemption (1994) and The Green Mile (1999)?',
     options: ['Rob Reiner', 'Frank Darabont', 'Mick Garris', 'Mike Flanagan'],
@@ -301,7 +301,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Frank Darabont adapted three Stephen King stories to film, also directing The Mist (2007).',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which director made Nomadland (2020), becoming the first Asian woman to win Best Director?',
     options: ['Lulu Wang', 'Chloé Zhao', 'Celine Song', 'Cathy Yan'],
@@ -309,7 +309,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Chloé Zhao cast real-life modern nomads alongside Frances McDormand in Nomadland.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Who directed Lost in Translation (2003) and The Virgin Suicides (1999)?',
     options: ['Greta Gerwig', 'Sofia Coppola', 'Jane Campion', 'Claire Denis'],
@@ -317,7 +317,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Sofia Coppola won the Academy Award for Best Original Screenplay for Lost in Translation.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which director made Everything Everywhere All at Once (2022) as a duo known as "Daniels"?',
     options: ['Phil Lord and Christopher Miller', 'Daniel Kwan and Daniel Scheinert', 'Justin Benson and Aaron Moorhead', 'Matt Bettinelli-Olpin and Tyler Gillett'],
@@ -325,7 +325,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Daniel Kwan and Daniel Scheinert won Best Picture, Best Director, and Best Original Screenplay.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Who directed The Silence of the Lambs (1991) and Philadelphia (1993)?',
     options: ['Michael Mann', 'Jonathan Demme', 'David Cronenberg', 'Alan J. Pakula'],
@@ -333,7 +333,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Jonathan Demme also directed the beloved Talking Heads concert film Stop Making Sense (1984).',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Which filmmaker directed The Good, the Bad and the Ugly (1966) and Once Upon a Time in the West (1968)?',
     options: ['Bernardo Bertolucci', 'Sergio Leone', 'Federico Fellini', 'Dario Argento'],
@@ -341,7 +341,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Sergio Leone’s collaboration with composer Ennio Morricone defined the Spaghetti Western genre.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Who directed Oldboy (2003), The Handmaiden (2016), and Decision to Leave (2022)?',
     options: ['Bong Joon-ho', 'Park Chan-wook', 'Na Hong-jin', 'Kim Ki-duk'],
@@ -349,7 +349,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Park Chan-wook won Best Director at the 2022 Cannes Film Festival for Decision to Leave.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which director helmed Heat (1995), Collateral (2004), and The Last of the Mohicans (1992)?',
     options: ['Tony Scott', 'Michael Mann', 'Oliver Stone', 'William Friedkin'],
@@ -357,7 +357,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Michael Mann pioneered high-definition digital night cinematography in Collateral.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Who directed Black Swan (2010), Requiem for a Dream (2000), and The Wrestler (2008)?',
     options: ['David Fincher', 'Darren Aronofsky', 'Christopher Nolan', 'Todd Field'],
@@ -365,7 +365,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Darren Aronofsky’s 1998 debut Pi was shot on high-contrast black-and-white reversal film for $60,000.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which New Zealand director helmed The Piano (1993) and The Power of the Dog (2021)?',
     options: ['Taika Waititi', 'Jane Campion', 'Niki Caro', 'Andrew Dominik'],
@@ -373,7 +373,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Jane Campion was the first woman to win the Palme d’Or and won Best Director for The Power of the Dog.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Who directed Moonlight (2016) and If Beale Street Could Talk (2018)?',
     options: ['Steve McQueen', 'Barry Jenkins', 'Ryan Coogler', 'Ava DuVernay'],
@@ -381,7 +381,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Moonlight won Best Picture at the 89th Academy Awards.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Which Spanish director made All About My Mother (1999), Talk to Her (2002), and Volver (2006)?',
     options: ['Alejandro Amenábar', 'Pedro Almodóvar', 'Luis Buñuel', 'Carlos Saura'],
@@ -389,7 +389,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Pedro Almodóvar’s vibrant melodramas frequently star Penélope Cruz and Antonio Banderas.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Who directed Drive (2011) and the Pusher trilogy (1996–2005)?',
     options: ['Thomas Vinterberg', 'Nicolas Winding Refn', 'Lars von Trier', 'Martin Zandvliet'],
@@ -397,7 +397,7 @@ export const INSTRUCTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Danish director Nicolas Winding Refn won Best Director at Cannes for Drive.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which director made The Exorcist (1973) and The French Connection (1971)?',
     options: ['John Carpenter', 'William Friedkin', 'Brian De Palma', 'Wes Craven'],

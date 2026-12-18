@@ -479,6 +479,424 @@ input[type="range"] {
     radial-gradient(circle at 87.5% 0%, #6E0A18 0%, #9E1326 42%, #240206 70%, transparent 72%);
 }
 
+/* Oscars Premiere Kickoff Sequence Animations (compositor-only: transform & opacity) */
+@keyframes kickoff-searchlight-left {
+  0% {
+    transform: rotate(-34deg);
+  }
+  50% {
+    transform: rotate(22deg);
+  }
+  100% {
+    transform: rotate(-34deg);
+  }
+}
+
+@keyframes kickoff-searchlight-right {
+  0% {
+    transform: rotate(32deg);
+  }
+  50% {
+    transform: rotate(-24deg);
+  }
+  100% {
+    transform: rotate(32deg);
+  }
+}
+
+@keyframes kickoff-searchlight-center {
+  0% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+  100% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes kickoff-limo-left {
+  0% {
+    transform: translateX(-460px);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  52% {
+    transform: translateX(0px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(18px);
+    opacity: 1;
+  }
+}
+
+@keyframes kickoff-car-right {
+  0% {
+    transform: translateX(460px);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  58% {
+    transform: translateX(0px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-22px);
+    opacity: 1;
+  }
+}
+
+@keyframes kickoff-limo-follow {
+  0% {
+    transform: translateX(-520px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  72% {
+    transform: translateX(0px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(10px);
+    opacity: 1;
+  }
+}
+
+@keyframes kickoff-wheel-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes kickoff-clap-l {
+  0%, 100% {
+    transform: rotate(-24deg) translateX(-3px);
+  }
+  45% {
+    transform: rotate(8deg) translateX(2px);
+  }
+  55% {
+    transform: rotate(4deg) translateX(1px);
+  }
+}
+
+@keyframes kickoff-clap-r {
+  0%, 100% {
+    transform: rotate(24deg) translateX(3px);
+  }
+  45% {
+    transform: rotate(-8deg) translateX(-2px);
+  }
+  55% {
+    transform: rotate(-4deg) translateX(-1px);
+  }
+}
+
+@keyframes kickoff-clap-spark {
+  0%, 38% {
+    opacity: 0;
+    transform: scale(0.45) translateY(3px);
+  }
+  48% {
+    opacity: 1;
+    transform: scale(1.15) translateY(-2px);
+  }
+  80%, 100% {
+    opacity: 0;
+    transform: scale(1.45) translateY(-6px);
+  }
+}
+
+@keyframes kickoff-crowd-cheer {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes kickoff-flash-pop {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+  7% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+  14% {
+    opacity: 0.15;
+    transform: scale(0.7);
+  }
+  20% {
+    opacity: 0.9;
+    transform: scale(1.1);
+  }
+  32% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes kickoff-statue-shimmer {
+  0%, 100% {
+    opacity: 0.45;
+    transform: translateY(0px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes kickoff-carpet-arrive {
+  0% {
+    transform: translateY(46px) scale(1.16);
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-108px) scale(0.56);
+    opacity: 0;
+  }
+}
+
+@keyframes kickoff-marquee-chase {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes kickoff-title-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes countdown-dissolve-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.kickoff-beam-l {
+  transform-origin: bottom center;
+  will-change: transform;
+  animation: kickoff-searchlight-left 4.8s ease-in-out infinite;
+}
+
+.kickoff-beam-r {
+  transform-origin: bottom center;
+  will-change: transform;
+  animation: kickoff-searchlight-right 5.3s ease-in-out infinite;
+}
+
+.kickoff-beam-c {
+  transform-origin: bottom center;
+  will-change: transform;
+  animation: kickoff-searchlight-center 4.2s ease-in-out infinite;
+}
+
+.kickoff-limo-1 {
+  will-change: transform, opacity;
+  animation: kickoff-limo-left 5.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+
+.kickoff-car-2 {
+  will-change: transform, opacity;
+  animation: kickoff-car-right 5.4s cubic-bezier(0.22, 1, 0.36, 1) 1.25s both;
+}
+
+.kickoff-limo-3 {
+  will-change: transform, opacity;
+  animation: kickoff-limo-follow 5.2s cubic-bezier(0.22, 1, 0.36, 1) 2.35s both;
+}
+
+.kickoff-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kickoff-wheel-spin 0.65s linear 4;
+}
+
+.kickoff-clap-left {
+  transform-box: fill-box;
+  transform-origin: 30% 100%;
+  animation: kickoff-clap-l 0.42s ease-in-out infinite;
+}
+
+.kickoff-clap-right {
+  transform-box: fill-box;
+  transform-origin: 70% 100%;
+  animation: kickoff-clap-r 0.42s ease-in-out infinite;
+}
+
+.kickoff-clap-burst {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kickoff-clap-spark 0.42s ease-out infinite;
+}
+
+.kickoff-cheer-bob {
+  animation: kickoff-crowd-cheer 0.84s ease-in-out infinite;
+}
+
+.kickoff-flash {
+  will-change: transform, opacity;
+  animation: kickoff-flash-pop 2.1s ease-out infinite;
+}
+
+.kickoff-statue-glow {
+  animation: kickoff-statue-shimmer 2.4s ease-in-out infinite;
+}
+
+.kickoff-carpet-walker {
+  will-change: transform, opacity;
+  animation: kickoff-carpet-arrive 3.8s cubic-bezier(0.25, 0.8, 0.35, 1) both;
+}
+
+.kickoff-bulb {
+  animation: kickoff-marquee-chase 0.9s ease-in-out infinite;
+}
+
+.kickoff-title-in {
+  animation: kickoff-title-enter 750ms cubic-bezier(0.16, 1, 0.3, 1) 220ms both;
+}
+
+.animate-countdown-dissolve-in {
+  animation: countdown-dissolve-in 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Host Briefing Screen: Jumping & Popping Popcorn Kernels (compositor-only: transform & opacity) */
+@keyframes popcorn-jump-a {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.92);
+  }
+  12% {
+    transform: translate3d(6px, -68px, 0) rotate(42deg) scale(1.06);
+  }
+  26% {
+    transform: translate3d(16px, -110px, 0) rotate(108deg) scale(1.02);
+  }
+  42% {
+    transform: translate3d(24px, -24px, 0) rotate(178deg) scale(0.96);
+  }
+  52% {
+    transform: translate3d(20px, 6px, 0) rotate(206deg) scale(1.08, 0.88);
+  }
+  66% {
+    transform: translate3d(10px, -62px, 0) rotate(274deg) scale(1.03);
+  }
+  84% {
+    transform: translate3d(-4px, -14px, 0) rotate(332deg) scale(0.98);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(360deg) scale(0.92);
+  }
+}
+
+@keyframes popcorn-jump-b {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.94);
+  }
+  18% {
+    transform: translate3d(-18px, -96px, 0) rotate(-84deg) scale(1.07);
+  }
+  38% {
+    transform: translate3d(-26px, 4px, 0) rotate(-176deg) scale(1.08, 0.88);
+  }
+  56% {
+    transform: translate3d(-10px, -78px, 0) rotate(-252deg) scale(1.04);
+  }
+  78% {
+    transform: translate3d(8px, -16px, 0) rotate(-324deg) scale(0.97);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-360deg) scale(0.94);
+  }
+}
+
+@keyframes popcorn-pop-burst {
+  0%, 100% {
+    transform: translate3d(0, 8px, 0) rotate(-14deg) scale(0.82);
+    opacity: 0.72;
+  }
+  16% {
+    transform: translate3d(8px, -84px, 0) rotate(68deg) scale(1.12);
+    opacity: 1;
+  }
+  34% {
+    transform: translate3d(14px, -124px, 0) rotate(148deg) scale(1.02);
+    opacity: 0.98;
+  }
+  58% {
+    transform: translate3d(4px, -12px, 0) rotate(246deg) scale(0.96);
+    opacity: 0.92;
+  }
+  74% {
+    transform: translate3d(-8px, -48px, 0) rotate(304deg) scale(1.04);
+    opacity: 0.96;
+  }
+}
+
+@keyframes filmstrip-rail-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -144px, 0);
+  }
+}
+
+.popcorn-jump-a {
+  will-change: transform;
+  animation: popcorn-jump-a 3.8s cubic-bezier(0.32, 0.08, 0.28, 1) infinite;
+}
+
+.popcorn-jump-b {
+  will-change: transform;
+  animation: popcorn-jump-b 4.3s cubic-bezier(0.32, 0.08, 0.28, 1) infinite;
+}
+
+.popcorn-pop-burst {
+  will-change: transform, opacity;
+  animation: popcorn-pop-burst 3.4s cubic-bezier(0.24, 0.8, 0.32, 1) infinite;
+}
+
+.filmstrip-rail-drift {
+  will-change: transform;
+  animation: filmstrip-rail-scroll 14s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

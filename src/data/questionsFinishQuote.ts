@@ -39,7 +39,7 @@ export const FINISH_QUOTE_QUESTIONS: RawQuoteQuestion[] = [
     fact: 'Yoda speaks these words to Luke Skywalker on Dagobah right before lifting Luke’s sunken X-wing from the swamp.',
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     prompt: 'Finish this timeless farewell from Casablanca (1942).',
     quoteData: {
       before: "Here's looking at you, ",
@@ -123,7 +123,7 @@ export const FINISH_QUOTE_QUESTIONS: RawQuoteQuestion[] = [
     fact: 'Tim Allen’s heroic delivery turned "To infinity, and beyond!" into Pixar’s most recognizable motto.',
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     prompt: 'Finish Gandalf’s stand on the Bridge of Khazad-dûm in The Fellowship of the Ring (2001).',
     quoteData: {
       before: 'You shall not ',
@@ -137,7 +137,7 @@ export const FINISH_QUOTE_QUESTIONS: RawQuoteQuestion[] = [
     fact: 'In J.R.R. Tolkien’s novel the wording is "You cannot pass," which Ian McKellen’s film delivery made legendary as "You shall not pass!"',
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     prompt: 'Finish Colonel Jessup’s courtroom outburst in A Few Good Men (1992).',
     quoteData: {
       before: "You can't handle the ",
@@ -151,7 +151,7 @@ export const FINISH_QUOTE_QUESTIONS: RawQuoteQuestion[] = [
     fact: 'Jack Nicholson reportedly gave his full explosive performance even during off-camera takes to help Tom Cruise react authentically.',
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     prompt: 'Finish the shouted demand in Jerry Maguire (1996).',
     quoteData: {
       before: 'Show me the ',
@@ -165,7 +165,7 @@ export const FINISH_QUOTE_QUESTIONS: RawQuoteQuestion[] = [
     fact: 'Cuba Gooding Jr. won the Academy Award for Best Supporting Actor as charismatic receiver Rod Tidwell.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     prompt: 'Finish Inigo Montoya’s vow in The Princess Bride (1987).',
     quoteData: {
       before: 'Hello. My name is Inigo Montoya. You killed my ',
@@ -179,7 +179,7 @@ export const FINISH_QUOTE_QUESTIONS: RawQuoteQuestion[] = [
     fact: 'Mandy Patinkin trained extensively in swordplay for the role and drew on the real-life loss of his own father for emotional intensity.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     prompt: 'Finish Hannibal Lecter’s eerie confession in The Silence of the Lambs (1991).',
     quoteData: {
       before: 'I ate his liver with some fava beans and a nice ',
@@ -207,7 +207,7 @@ export const FINISH_QUOTE_QUESTIONS: RawQuoteQuestion[] = [
     fact: 'James Cameron later shouted the same line while accepting his Best Director Oscar for Titanic.',
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     prompt: 'Finish Maximus’s defiant challenge to the crowd in Gladiator (2000).',
     quoteData: {
       before: 'Are you not ',
@@ -221,7 +221,7 @@ export const FINISH_QUOTE_QUESTIONS: RawQuoteQuestion[] = [
     fact: 'Russell Crowe delivered the line after defeating a ring of gladiators in seconds, turning the arena crowd’s shock into cheers.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     prompt: 'Finish the Zen lesson Neo learns in The Matrix (1999).',
     quoteData: {
       before: 'Do not try and bend the spoon. That’s impossible. Instead, only try to realize the truth: there is no ',
@@ -235,7 +235,7 @@ export const FINISH_QUOTE_QUESTIONS: RawQuoteQuestion[] = [
     fact: 'The brief scene inside the Oracle’s apartment became one of The Matrix’s most-referenced philosophical moments.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     prompt: 'Finish Lt. Col. Kilgore’s notorious line in Apocalypse Now (1979).',
     quoteData: {
       before: 'I love the smell of ',
@@ -249,7 +249,7 @@ export const FINISH_QUOTE_QUESTIONS: RawQuoteQuestion[] = [
     fact: 'Robert Duvall’s intense speech earned him a Best Supporting Actor Oscar nomination and placed #12 on AFI’s Greatest Movie Quotes list.',
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     prompt: 'Finish Jim Lovell’s calm emergency call in Apollo 13 (1995).',
     quoteData: {
       before: 'Houston, we have a ',
@@ -263,7 +263,7 @@ export const FINISH_QUOTE_QUESTIONS: RawQuoteQuestion[] = [
     fact: 'The real Apollo 13 crew actually said "Houston, we’ve had a problem," which screenwriter William Broyles Jr. shifted to present tense for urgency.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     prompt: 'Finish the whispered promise in Field of Dreams (1989).',
     quoteData: {
       before: 'If you ',
@@ -277,7 +277,7 @@ export const FINISH_QUOTE_QUESTIONS: RawQuoteQuestion[] = [
     fact: 'Although often misquoted as "they will come," the mysterious voice in the cornfield actually says "he will come."',
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     prompt: 'Finish the Joker’s haunting question in The Dark Knight (2008).',
     quoteData: {
       before: 'Why so ',
@@ -291,7 +291,7 @@ export const FINISH_QUOTE_QUESTIONS: RawQuoteQuestion[] = [
     fact: 'Heath Ledger won a posthumous Academy Award for Best Supporting Actor for his transformative portrayal of the Joker.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     prompt: 'Finish John McClane’s sarcastic greeting in Die Hard (1988).',
     quoteData: {
       before: 'Welcome to the ',
@@ -305,7 +305,7 @@ export const FINISH_QUOTE_QUESTIONS: RawQuoteQuestion[] = [
     fact: 'McClane shouts the line after dropping a terrorist onto Sgt. Al Powell’s patrol car to finally get the LAPD’s attention.',
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     prompt: 'Finish Tyler Durden’s opening rule in Fight Club (1999).',
     quoteData: {
       before: 'The first rule of Fight Club is: you do not ',
@@ -319,7 +319,7 @@ export const FINISH_QUOTE_QUESTIONS: RawQuoteQuestion[] = [
     fact: 'The second rule famously repeats the exact same mandate for emphasis.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     prompt: 'Finish Dr. Ian Malcolm’s famous warning in Jurassic Park (1993).',
     quoteData: {
       before: 'Life, uh, finds a ',
@@ -333,7 +333,7 @@ export const FINISH_QUOTE_QUESTIONS: RawQuoteQuestion[] = [
     fact: 'Jeff Goldblum’s signature stammered pause ("uh") turned a straightforward line of dialogue into pop-culture gold.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     prompt: 'Finish the typed sentence Wendy discovers in The Shining (1980).',
     quoteData: {
       before: 'All work and no ',

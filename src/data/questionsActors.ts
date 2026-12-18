@@ -214,7 +214,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
 
   // MEDIUM (25)
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which actor won Best Actor for portraying J. Robert Oppenheimer in Oppenheimer (2023)?',
     options: ['Cillian Murphy', 'Robert Downey Jr.', 'Matt Damon', 'Rami Malek'],
@@ -222,7 +222,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Cillian Murphy won his first Academy Award for his sixth collaboration with Christopher Nolan.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Who played Clarice Starling in The Silence of the Lambs (1991)?',
     options: ['Julianne Moore', 'Jodie Foster', 'Michelle Pfeiffer', 'Meg Ryan'],
@@ -230,7 +230,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Jodie Foster won her second Best Actress Oscar for playing FBI trainee Clarice Starling.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which actor portrayed Anton Chigurh in No Country for Old Men (2007)?',
     options: ['Benicio del Toro', 'Javier Bardem', 'Josh Brolin', 'Oscar Isaac'],
@@ -238,7 +238,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Javier Bardem became the first Spanish actor to win an Academy Award for this role.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Who starred as Evelyn Quan Wang in Everything Everywhere All at Once (2022)?',
     options: ['Sandra Oh', 'Michelle Yeoh', 'Awkwafina', 'Lucy Liu'],
@@ -246,7 +246,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Michelle Yeoh became the first Asian woman to win the Academy Award for Best Actress.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Which actor played Travis Bickle in Martin Scorsese’s Taxi Driver (1976)?',
     options: ['Al Pacino', 'Dustin Hoffman', 'Robert De Niro', 'Harvey Keitel'],
@@ -254,7 +254,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Robert De Niro obtained a real New York cab license and drove shifts to prepare for the role.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Who played Inspector Hans Landa in Inglourious Basterds (2009)?',
     options: ['Christoph Waltz', 'Michael Fassbender', 'Daniel Brühl', 'Mads Mikkelsen'],
@@ -262,7 +262,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Christoph Waltz won both the Cannes Best Actor award and the Oscar for Best Supporting Actor.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which Danish actor played Le Chiffre in Casino Royale (2006) and starred in Another Round (2020)?',
     options: ['Nikolaj Coster-Waldau', 'Mads Mikkelsen', 'Viggo Mortensen', 'Ulrich Thomsen'],
@@ -270,7 +270,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Mads Mikkelsen also won Best Actor at Cannes for Thomas Vinterberg’s The Hunt (2012).',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Who played Daniel Plainview in There Will Be Blood (2007)?',
     options: ['Gary Oldman', 'Daniel Day-Lewis', 'Ralph Fiennes', 'Liam Neeson'],
@@ -278,7 +278,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Daniel Day-Lewis won the second of his three Best Actor Oscars for There Will Be Blood.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which actress portrayed Furiosa in Mad Max: Fury Road (2015)?',
     options: ['Charlize Theron', 'Emily Blunt', 'Rebecca Ferguson', 'Scarlett Johansson'],
@@ -286,7 +286,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Charlize Theron shaved her head for the role of Imperator Furiosa.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Who played Andy Dufresne in The Shawshank Redemption (1994)?',
     options: ['Morgan Freeman', 'Tim Robbins', 'Kevin Spacey', 'Ed Harris'],
@@ -294,7 +294,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Tim Robbins starred alongside Morgan Freeman in Frank Darabont’s Stephen King adaptation.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Which actor voiced Darth Vader in the original Star Wars trilogy?',
     options: ['David Prowse', 'James Earl Jones', 'Christopher Lee', 'Ian McDiarmid'],
@@ -302,7 +302,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'David Prowse wore the suit on set while James Earl Jones provided the legendary voice.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Who starred as Mia Dolan in La La Land (2016)?',
     options: ['Emma Watson', 'Emma Stone', 'Amy Adams', 'Rachel McAdams'],
@@ -310,7 +310,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Emma Stone won her first Best Actress Oscar for La La Land and her second for Poor Things.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which actor played Tyler Durden in Fight Club (1999)?',
     options: ['Edward Norton', 'Brad Pitt', 'Jared Leto', 'Ethan Hawke'],
@@ -318,7 +318,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Brad Pitt chipped his front tooth on purpose with a dentist to fit Tyler Durden’s rough look.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Who portrayed Truman Burbank in The Truman Show (1998)?',
     options: ['Robin Williams', 'Steve Carell', 'Jim Carrey', 'Ben Stiller'],
@@ -326,7 +326,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Jim Carrey won a Golden Globe for Best Actor in a Motion Picture – Drama for the role.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which actress played Holly Golightly in Breakfast at Tiffany’s (1961)?',
     options: ['Grace Kelly', 'Audrey Hepburn', 'Marilyn Monroe', 'Sophia Loren'],
@@ -334,7 +334,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Audrey Hepburn’s black Givenchy dress in the opening scene became a fashion icon.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Who played Terence Fletcher, the intense jazz instructor in Whiplash (2014)?',
     options: ['Bryan Cranston', 'J.K. Simmons', 'Willem Dafoe', 'John Lithgow'],
@@ -342,7 +342,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'J.K. Simmons won the Academy Award for Best Supporting Actor for his ferocious turn.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Which actor portrayed Paul Atreides in Denis Villeneuve’s Dune (2021)?',
     options: ['Tom Holland', 'Timothée Chalamet', 'Austin Butler', 'Lucas Hedges'],
@@ -350,7 +350,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Timothée Chalamet reprised the role in Dune: Part Two (2024).',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Who starred as Nina Sayers in Darren Aronofsky’s Black Swan (2010)?',
     options: ['Mila Kunis', 'Natalie Portman', 'Keira Knightley', 'Rachel Weisz'],
@@ -358,7 +358,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Natalie Portman trained in ballet for a year and won the Academy Award for Best Actress.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which actor played Jules Winnfield in Pulp Fiction (1994)?',
     options: ['Ving Rhames', 'Samuel L. Jackson', 'Laurence Fishburne', 'Denzel Washington'],
@@ -366,7 +366,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Samuel L. Jackson won the BAFTA for Best Supporting Actor for Pulp Fiction.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Who played M. Gustave H. in Wes Anderson’s The Grand Budapest Hotel (2014)?',
     options: ['Bill Murray', 'Ralph Fiennes', 'Edward Norton', 'Jude Law'],
@@ -374,7 +374,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Ralph Fiennes earned widespread acclaim for his comedic timing as the concierge.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which actor portrayed Detective Alonzo Harris in Training Day (2001)?',
     options: ['Denzel Washington', 'Will Smith', 'Jamie Foxx', 'Don Cheadle'],
@@ -382,7 +382,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Denzel Washington won Best Actor for Training Day, his second Academy Award.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Who played Amélie Poulain in the French film Amélie (2001)?',
     options: ['Marion Cotillard', 'Audrey Tautou', 'Juliette Binoche', 'Léa Seydoux'],
@@ -390,7 +390,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Audrey Tautou became internationally famous through Jean-Pierre Jeunet’s whimsical film.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Which actor played Rick Blaine in Casablanca (1942)?',
     options: ['Cary Grant', 'Clark Gable', 'Humphrey Bogart', 'James Stewart'],
@@ -398,7 +398,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Humphrey Bogart starred opposite Ingrid Bergman in the 1942 Best Picture winner.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Who played Mildred Hayes in Three Billboards Outside Ebbing, Missouri (2017)?',
     options: ['Frances McDormand', 'Meryl Streep', 'Cate Blanchett', 'Laura Dern'],
@@ -406,7 +406,7 @@ export const ACTORS_QUESTIONS: RawQuestion[] = [
     fact: 'Frances McDormand won her second of three Best Actress Oscars for the performance.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which actor starred as Captain Willard in Apocalypse Now (1979)?',
     options: ['Martin Sheen', 'Robert Duvall', 'Dennis Hopper', 'Harvey Keitel'],

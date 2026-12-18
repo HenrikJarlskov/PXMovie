@@ -594,4 +594,201 @@ export const quizAudio = {
     activeCelebrationStop = stop;
     return stop;
   },
+
+  /**
+   * Oscars Red Carpet Premiere kickoff soundscape (~6.8s):
+   * Sweeping Hollywood overture fanfare, organic multi-voice crowd clapping & applause swell,
+   * crisp paparazzi camera shutters, and a smooth cinematic dissolve into Question 1 countdown.
+   */
+  playKickoffPremiere(): () => void {
+    if (activeCelebrationStop) {
+      activeCelebrationStop();
+      activeCelebrationStop = null;
+    }
+
+    const ctx = getContext();
+    if (!ctx) return () => {};
+
+    const masterGain = ctx.createGain();
+    const startTime = ctx.currentTime + 0.02;
+    masterGain.gain.setValueAtTime(0.0001, startTime);
+    masterGain.gain.linearRampToValueAtTime(0.86, startTime + 0.25);
+    masterGain.gain.setValueAtTime(0.86, startTime + 5.75);
+    masterGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 6.95);
+    masterGain.connect(ctx.destination);
+
+    let stopped = false;
+    const extraSources: AudioScheduledSourceNode[] = [];
+
+    // 1. Warm Cinematic Premiere Overture (Brass + Strings + Timpani)
+    const playWarmChord = (freqs: number[], dur: number, delay: number, vol = 0.042) => {
+      if (stopped) return;
+      freqs.forEach((f) => {
+        playTone(f, dur, 'triangle', vol, delay, {
+          attackSec: 0.14,
+          targetNode: masterGain,
+        });
+        playTone(f * 2, dur * 0.85, 'sine', vol * 0.28, delay + 0.04, {
+          attackSec: 0.18,
+          targetNode: masterGain,
+        });
+      });
+    };
+
+    const playPremiereHorn = (freq: number, dur: number, delay: number, vol = 0.068) => {
+      if (stopped) return;
+      playTone(freq, dur, 'sawtooth', vol, delay, {
+        filterFreq: 1650,
+        attackSec: 0.04,
+        detune: -4,
+        targetNode: masterGain,
+      });
+      playTone(freq, dur, 'sawtooth', vol * 0.72, delay, {
+        filterFreq: 1450,
+        attackSec: 0.045,
+        detune: 5,
+        targetNode: masterGain,
+      });
+    };
+
+    const playTimpaniHit = (freq: number, delay: number, vol = 0.13) => {
+      if (stopped) return;
+      playTone(freq, 0.36, 'sine', vol, delay, {
+        freqEnd: freq * 0.82,
+        attackSec: 0.01,
+        targetNode: masterGain,
+      });
+    };
+
+    // Opening curtain lift & brass fanfare (D Major Hollywood premiere feel)
+    playTimpaniHit(146.83, 0.05, 0.14);
+    playWarmChord([146.83, 220.0, 293.66, 369.99, 440.0], 2.1, 0.05, 0.044);
+    playPremiereHorn(293.66, 0.24, 0.15, 0.06); // D4
+    playPremiereHorn(440.0, 0.24, 0.38, 0.065); // A4
+    playPremiereHorn(587.33, 0.65, 0.62, 0.075); // D5
+
+    // Limos rolling up & red carpet swell (G Major -> A Major)
+    playTimpaniHit(196.0, 1.85, 0.12);
+    playWarmChord([196.0, 246.94, 293.66, 392.0, 493.88], 1.8, 1.85, 0.045);
+    playPremiereHorn(587.33, 0.22, 2.0, 0.068); // D5
+    playPremiereHorn(659.25, 0.24, 2.24, 0.072); // E5
+    playPremiereHorn(739.99, 0.72, 2.5, 0.08); // F#5
+
+    // Grand Oscars arrival climax (A7 -> D Major triumph)
+    playTimpaniHit(220.0, 3.65, 0.13);
+    playWarmChord([220.0, 277.18, 329.63, 440.0, 554.37], 1.15, 3.65, 0.046);
+    playPremiereHorn(739.99, 0.24, 3.75, 0.075); // F#5
+    playPremiereHorn(880.0, 0.55, 4.02, 0.085); // A5
+
+    playTimpaniHit(146.83, 4.65, 0.16);
+    playWarmChord([146.83, 293.66, 369.99, 440.0, 587.33], 1.75, 4.65, 0.052);
+    playPremiereHorn(1174.66, 1.1, 4.65, 0.082); // D6!
+    // Sparkling cinema harp arpeggio
+    [587.33, 739.99, 880.0, 1174.66, 1479.98, 1760.0].forEach((f, idx) => {
+      playTone(f, 0.42, 'sine', 0.036, 4.72 + idx * 0.09, {
+        attackSec: 0.01,
+        targetNode: masterGain,
+      });
+    });
+
+    // 2. Continuous Crowd Applause Bed (warm filtered noise swell)
+    try {
+      const applauseDur = 6.2;
+      const sampleCount = Math.floor(ctx.sampleRate * applauseDur);
+      const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      // Shaped granular noise that mimics hundreds of overlapping hands clapping
+      for (let i = 0; i < sampleCount; i++) {
+        const t = i / ctx.sampleRate;
+        const grain = 0.62 + 0.38 * Math.sin(t * 47) * Math.cos(t * 19.3);
+        data[i] = (Math.random() * 2 - 1) * grain;
+      }
+
+      const noiseSrc = ctx.createBufferSource();
+      noiseSrc.buffer = buffer;
+
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.setValueAtTime(620, startTime);
+
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1480, startTime);
+      bp.Q.setValueAtTime(0.75, startTime);
+
+      const applauseGain = ctx.createGain();
+      applauseGain.gain.setValueAtTime(0.0001, startTime + 0.35);
+      applauseGain.gain.linearRampToValueAtTime(0.075, startTime + 1.35);
+      applauseGain.gain.linearRampToValueAtTime(0.115, startTime + 3.2);
+      applauseGain.gain.linearRampToValueAtTime(0.135, startTime + 4.85);
+      applauseGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 6.45);
+
+      noiseSrc.connect(hp);
+      hp.connect(bp);
+      bp.connect(applauseGain);
+      applauseGain.connect(masterGain);
+
+      noiseSrc.start(startTime + 0.35);
+      noiseSrc.stop(startTime + 6.55);
+      extraSources.push(noiseSrc);
+    } catch {
+      // Ignore Web Audio edge errors
+    }
+
+    // 3. Individual Organic Handclap Bursts (crisp rhythmic & overlapping claps)
+    const clapCount = 44;
+    for (let i = 0; i < clapCount; i++) {
+      const progress = i / (clapCount - 1);
+      // Spread from 0.55s to 5.85s with slight organic timing jitter
+      const jitter = ((i * 37) % 11) * 0.014 - 0.07;
+      const delay = Math.max(0.45, 0.55 + progress * 5.2 + jitter);
+      const envelope =
+        progress < 0.15
+          ? 0.55 + progress * 3
+          : progress > 0.85
+            ? Math.max(0.3, (1 - progress) * 6)
+            : 0.9 + ((i % 4) * 0.06);
+      const freq = 1050 + ((i * 193) % 1150);
+      playNoiseBurst(0.048, 0.044 * envelope, delay, freq, 1.5, masterGain);
+      // Double-palm resonance tap 14ms later on alternating claps
+      if (i % 2 === 0) {
+        playNoiseBurst(0.036, 0.028 * envelope, delay + 0.015, freq * 1.25, 1.9, masterGain);
+      }
+    }
+
+    // 4. Crisp Paparazzi Camera Shutter Pops
+    const flashTimes = [0.72, 1.25, 1.58, 2.15, 2.52, 2.98, 3.45, 3.88, 4.35, 4.92, 5.25];
+    flashTimes.forEach((ft, idx) => {
+      playNoiseBurst(0.022, 0.032, ft, 4400 + (idx % 3) * 650, 3.2, masterGain);
+      playNoiseBurst(0.018, 0.02, ft + 0.055, 5100, 3.8, masterGain);
+    });
+
+    // 5. Soft Cinematic Dissolve Whoosh into Countdown (5.75s - 6.85s)
+    playNoiseBurst(1.05, 0.045, 5.75, 520, 0.55, masterGain);
+
+    const stop = () => {
+      if (stopped) return;
+      stopped = true;
+      try {
+        masterGain.gain.cancelScheduledValues(ctx.currentTime);
+        masterGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.05);
+        extraSources.forEach((s) => {
+          try {
+            s.stop();
+          } catch {
+            // already stopped
+          }
+        });
+      } catch {
+        // Ignore teardown errors
+      }
+      if (activeCelebrationStop === stop) {
+        activeCelebrationStop = null;
+      }
+    };
+
+    activeCelebrationStop = stop;
+    return stop;
+  },
 };
+

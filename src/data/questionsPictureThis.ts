@@ -25,7 +25,7 @@ export const PICTURE_THIS_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Picture this: Name the horror masterpiece set inside the hotel with this unforgettable corridor:',
     options: ['The Shining', 'Doctor Sleep', '1408', 'Barton Fink'],
@@ -64,7 +64,7 @@ export const PICTURE_THIS_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Picture this: Which mind-bending sci-fi heist ends on the ambiguous spin of this metal totem?',
     options: ['Inception', 'Shutter Island', 'Tenet', 'Memento'],
@@ -77,7 +77,7 @@ export const PICTURE_THIS_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Picture this: Identify the beloved prison drama celebrated for this triumphant rainstorm escape:',
     options: ['The Shawshank Redemption', 'Escape from Alcatraz', 'Cool Hand Luke', 'Papillon'],
@@ -103,7 +103,7 @@ export const PICTURE_THIS_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Picture this: Name the iconic Hollywood musical famous for this rain-soaked streetlamp dance:',
     options: ["Singin' in the Rain", 'An American in Paris', 'Top Hat', 'The Umbrellas of Cherbourg'],
@@ -116,7 +116,7 @@ export const PICTURE_THIS_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Picture this: Which underdog sports classic immortalized this dawn victory atop museum steps?',
     options: ['Rocky', 'Raging Bull', 'Creed', 'Million Dollar Baby'],
@@ -129,7 +129,7 @@ export const PICTURE_THIS_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     mode: 'SELECT_RIGHT',
     prompt: 'Picture this: Which satirical sci-fi drama reaches its climax at this painted-sky exit staircase?',
     options: ['The Truman Show', 'Eternal Sunshine of the Spotless Mind', 'Pleasantville', 'The Secret Life of Walter Mitty'],
@@ -142,7 +142,7 @@ export const PICTURE_THIS_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     mode: 'SELECT_RIGHT',
     prompt: 'Picture this: Which Alfred Hitchcock thriller looms over this lonely roadside motel and hilltop mansion?',
     options: ['Psycho', 'Vertigo', 'The Birds', 'Rear Window'],
@@ -155,7 +155,7 @@ export const PICTURE_THIS_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Picture this: Which 1994 Palme d’Or winner features this cool barefoot diner twist contest?',
     options: ['Pulp Fiction', 'Grease', 'Saturday Night Fever', 'Reservoir Dogs'],
@@ -168,7 +168,7 @@ export const PICTURE_THIS_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Picture this: Which space epic strands explorers before a mountain-high tidal wave on an ocean planet?',
     options: ['Interstellar', 'The Martian', 'Gravity', 'Arrival'],
@@ -181,7 +181,7 @@ export const PICTURE_THIS_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Picture this: Name the 1984 coming-of-age hit featuring this sunset crane balance stance:',
     options: ['The Karate Kid', 'Enter the Dragon', 'Crouching Tiger, Hidden Dragon', 'Bloodsport'],
@@ -225,7 +225,7 @@ export const PICTURE_THIS_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     mode: 'SELECT_RIGHT',
     prompt: 'Picture this: Which Oscar-winning Studio Ghibli masterpiece features this tranquil twilight sea train?',
     options: ['Spirited Away', "Howl's Moving Castle", 'My Neighbor Totoro', 'Ponyo'],
@@ -251,7 +251,7 @@ export const PICTURE_THIS_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     mode: 'SELECT_RIGHT',
     prompt: 'Picture this: Which six-time Oscar winner charges across the desert with this flaming armored convoy?',
     options: ['Mad Max: Fury Road', 'Fast Five', 'Waterworld', 'Death Race'],
@@ -277,7 +277,7 @@ export const PICTURE_THIS_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     mode: 'SELECT_RIGHT',
     prompt: 'Picture this: Which historic Best Picture winner revolves around this sleek glass mansion and emerald lawn?',
     options: ['Parasite', 'Ex Machina', 'Knives Out', 'Burning'],
@@ -290,7 +290,7 @@ export const PICTURE_THIS_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     mode: 'SELECT_RIGHT',
     prompt: 'Picture this: Name the Golden Age classic that concludes with this foggy nighttime tarmac farewell:',
     options: ['Casablanca', 'The Maltese Falcon', 'Notorious', 'Roman Holiday'],
@@ -303,7 +303,7 @@ export const PICTURE_THIS_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Picture this: Which five-time Oscar winner features a Roman general’s hand gliding over sunlit golden wheat?',
     options: ['Gladiator', 'Braveheart', 'Troy', 'Ben-Hur'],
@@ -316,7 +316,7 @@ export const PICTURE_THIS_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Hard',
     mode: 'SELECT_RIGHT',
     prompt: 'Picture this: Which crime saga opens inside this venetian-blinded study with a rose lapel and tabby cat?',
     options: ['The Godfather', 'Goodfellas', 'Scarface', 'Once Upon a Time in America'],

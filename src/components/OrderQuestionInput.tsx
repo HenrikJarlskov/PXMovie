@@ -155,15 +155,15 @@ export const OrderQuestionInput: React.FC<OrderQuestionInputProps> = ({
             return (
               <li
                 key={optIdx}
-                className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3.5 animate-answer-reveal ${
+                className={`flex items-start justify-between gap-2.5 sm:gap-3 rounded-xl border px-3 sm:px-4 py-3.5 animate-answer-reveal ${
                   playerPlacedHere
                     ? 'border-emerald-400/75 bg-emerald-500/12 text-emerald-100'
                     : 'border-[#2C3344] bg-[#0D0F14] text-[#F4F1EA]'
                 }`}
               >
-                <div className="flex min-w-0 items-center gap-3">
+                <div className="flex min-w-0 flex-1 items-start gap-2.5 sm:gap-3">
                   <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold tabular-nums ${
+                    className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold tabular-nums ${
                       playerPlacedHere
                         ? 'bg-emerald-500/25 text-emerald-200'
                         : 'bg-[#202634] text-[#E5B454]'
@@ -171,8 +171,8 @@ export const OrderQuestionInput: React.FC<OrderQuestionInputProps> = ({
                   >
                     #{rank + 1}
                   </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm sm:text-base font-semibold">
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words whitespace-normal text-sm sm:text-base font-semibold leading-snug">
                       {options[optIdx]}
                     </p>
                     {submittedOrder && !playerPlacedHere && playerRank >= 0 && (
@@ -234,7 +234,7 @@ export const OrderQuestionInput: React.FC<OrderQuestionInputProps> = ({
                 handleDragEnd();
               }}
               onDragEnd={handleDragEnd}
-              className={`flex min-h-[60px] items-center justify-between gap-3 rounded-xl border px-3.5 py-3 transition-all select-none ${
+              className={`flex min-h-[60px] items-center justify-between gap-2 sm:gap-3 rounded-xl border px-2.5 sm:px-3.5 py-3 transition-all select-none ${
                 locked
                   ? 'border-[#E5B454]/45 bg-[#E5B454]/10 text-[#F4F1EA]'
                   : isDragging
@@ -244,13 +244,13 @@ export const OrderQuestionInput: React.FC<OrderQuestionInputProps> = ({
                       : 'border-[#2C3344] bg-[#0D0F14] text-[#F4F1EA] hover:border-[#4A556E] cursor-grab active:cursor-grabbing'
               }`}
             >
-              <div className="flex min-w-0 flex-1 items-center gap-3">
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
                 <span
                   onPointerDown={(e) => handlePointerDown(e, slotIdx)}
                   onPointerMove={handlePointerMove}
                   onPointerUp={handlePointerUp}
                   onPointerCancel={handlePointerUp}
-                  className={`flex h-9 w-7 shrink-0 items-center justify-center rounded-md touch-none ${
+                  className={`flex h-9 w-6 sm:w-7 shrink-0 items-center justify-center rounded-md touch-none ${
                     locked
                       ? 'text-[#6E778B]'
                       : 'text-[#8D96AA] hover:text-[#E5B454] cursor-grab active:cursor-grabbing'
@@ -264,7 +264,7 @@ export const OrderQuestionInput: React.FC<OrderQuestionInputProps> = ({
                   {slotIdx + 1}
                 </span>
 
-                <span className="truncate text-sm sm:text-base font-medium leading-snug">
+                <span className="min-w-0 flex-1 break-words whitespace-normal text-sm sm:text-base font-medium leading-snug">
                   {options[optIdx]}
                 </span>
               </div>

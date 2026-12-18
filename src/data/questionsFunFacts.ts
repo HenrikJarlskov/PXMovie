@@ -205,7 +205,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
 
   // MEDIUM (25)
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'In The Godfather (1972), the cat sitting in Marlon Brando’s lap during the opening scene was actually what?',
     options: ['Brando’s pet', 'A stray cat found on the studio lot', 'A trained movie animal', 'Coppola’s family cat'],
@@ -213,7 +213,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'The stray purred so loudly that some of Brando’s dialogue had to be re-recorded in post-production.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'What everyday object did sound designer Ben Burtt combine with an old film projector motor to create the Star Wars lightsaber hum?',
     options: ['A blender', 'A buzzing television picture tube', 'An electric toothbrush', 'A vacuum cleaner'],
@@ -221,7 +221,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'Burtt accidentally discovered the sound when a microphone passed behind an old TV set.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'In Interstellar (2014), what did Christopher Nolan actually plant 500 acres of—and later sell for a profit?',
     options: ['Wheat', 'Corn', 'Sunflowers', 'Soybeans'],
@@ -229,7 +229,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'Rather than using CGI for Cooper’s farm, production grew 500 acres of real corn in Alberta, Canada.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which actor was originally cast as Marty McFly and filmed five weeks of Back to the Future before Michael J. Fox replaced him?',
     options: ['Johnny Depp', 'Eric Stoltz', 'John Cusack', 'C. Thomas Howell'],
@@ -237,7 +237,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'Filmmakers felt Eric Stoltz’s approach was too dramatic and re-shot his scenes with Michael J. Fox.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'In Django Unchained (2012), what happened when Leonardo DiCaprio slammed his hand onto the dining table?',
     options: ['The table collapsed', 'He shattered a glass and genuinely cut his hand', 'He broke his wrist', 'A candle set the cloth on fire'],
@@ -245,7 +245,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'DiCaprio kept acting through the real cut, earning a standing ovation from the cast and crew when Tarantino yelled cut.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'What was the very first feature-length film to be released with synchronized dialogue ("talkie") in 1927?',
     options: ['Sunrise', 'The Jazz Singer', 'Wings', 'Steamboat Willie'],
@@ -253,7 +253,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'Al Jolson’s famous line "Wait a minute, you ain’t heard nothin’ yet!" signaled the end of the silent era.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which film was the first ever winner of the Academy Award for Best Picture at the 1st Oscars in 1929?',
     options: ['Metropolis', 'Wings', 'The Jazz Singer', 'All Quiet on the Western Front'],
@@ -261,7 +261,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'Wings (1927) is a World War I aviation drama and remained the only silent Best Picture winner until The Artist (2011).',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'In The Dark Knight (2008), how was the famous hospital explosion scene filmed?',
     options: ['Full CGI', 'With a real demolition of an abandoned Brach’s candy factory', 'Using a 1/10th scale miniature', 'With rear projection'],
@@ -269,7 +269,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'Heath Ledger’s brief pause when the detonator delayed was completely real—he stayed in character until the main blasts went off.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Why is the famous fictional phone number prefix "555" used in so many American movies?',
     options: ['It was Thomas Edison’s code', 'Phone companies reserved 555 numbers so viewers wouldn’t call real people', 'It sounds clearest on microphones', 'It was required by the Hays Code'],
@@ -277,7 +277,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'Specifically, numbers from 555-0100 through 555-0199 are officially reserved for fictional use in North America.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'In Inception (2010), how did Christopher Nolan achieve the zero-gravity hotel hallway fight scene?',
     options: ['Underwater filming', 'A giant rotating corridor set', 'Zero-G airplane flight', 'Complete CGI'],
@@ -285,7 +285,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'The production built a 100-foot-long hallway inside massive steel rings that rotated 360 degrees like a centrifuge.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Which horror classic holds the record for being the first horror film nominated for Best Picture?',
     options: ['Psycho', 'The Exorcist', 'Jaws', 'Rosemary’s Baby'],
@@ -293,7 +293,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'The Exorcist (1973) received 10 Academy Award nominations and won two (Best Adapted Screenplay and Best Sound).',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'In Fight Club (1999), what everyday coffee-chain prop appears in almost every scene as a running visual joke?',
     options: ['Dunkin’ donuts box', 'A Starbucks coffee cup', 'A glass French press', 'A red thermos'],
@@ -301,7 +301,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'David Fincher joked about the ubiquity of Starbucks in Los Angeles and placed a cup in nearly every shot.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'What is the name of the famous yellow-and-black wooden movie clapperboard’s primary technical purpose?',
     options: ['Testing camera color balance', 'Synchronizing picture and separately recorded sound', 'Measuring set brightness', 'Signaling lunch breaks'],
@@ -309,7 +309,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'The sharp visual "clap" matches the audio spike on the sound track so editors can sync them cleanly.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Which 1992 romantic thriller holds the record for the best-selling movie soundtrack album of all time?',
     options: ['Saturday Night Fever', 'The Bodyguard', 'Titanic', 'Purple Rain'],
@@ -317,7 +317,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'Whitney Houston’s soundtrack for The Bodyguard (1992) sold over 45 million copies worldwide.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'In The Terminator (1984), how many lines of dialogue does Arnold Schwarzenegger speak across the entire movie?',
     options: ['64 lines', '17 lines', '42 lines', '95 lines'],
@@ -325,7 +325,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'Schwarzenegger speaks only 17 lines totaling roughly 70 words, including "I’ll be back."',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'In Alien (1979), why were the cast’s horrified reactions during the famous "chestburster" dinner scene so authentic?',
     options: ['They were hypnotized', 'They weren’t told how graphic the practical effect would be', 'They were filmed without rehearsal for 24 hours', 'It was real food poisoning'],
@@ -333,7 +333,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'Only John Hurt knew the full details; the other actors knew something would emerge, but not the sudden spray of stage blood.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Which classic 1939 film holds the all-time box office record when adjusted for inflation?',
     options: ['The Wizard of Oz', 'Gone with the Wind', 'Star Wars', 'The Sound of Music'],
@@ -341,7 +341,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'Gone with the Wind played in theaters across multiple re-releases for decades before home video existed.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'In Mad Max: Fury Road (2015), roughly what percentage of the movie’s vehicle stunts and explosions were done practically on set?',
     options: ['About 30%', 'Over 80%', 'About 50%', 'Under 20%'],
@@ -349,7 +349,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'CGI was used mainly to erase stunt cables, enhance the desert sky, and remove Charlize Theron’s forearm.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which iconic movie monster’s roar in 1954 was created by rubbing a resin-coated leather glove along the strings of a double bass?',
     options: ['King Kong', 'Godzilla', 'T-Rex', 'Mothra'],
@@ -357,7 +357,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'Composer Akira Ifukube and sound engineer Ichiro Minawa slowed down the double-bass recording to create Godzilla’s roar.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'In Toy Story 2 (1999), how was the film saved after an accidental server command deleted 90% of its files?',
     options: ['Pixar started from scratch', 'A technical director had a full backup on her home computer while on maternity leave', 'Apple recovered the hard drives', 'Disney had a print in a vault'],
@@ -365,7 +365,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'Supervising technical director Galyn Susman had been working from home and kept an intact copy of the movie.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'What real-life prestigious film festival awards the Palme d’Or (Golden Palm) each May?',
     options: ['Venice Film Festival', 'Cannes Film Festival', 'Berlin International Film Festival', 'Sundance Film Festival'],
@@ -373,7 +373,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'The Palme d’Or was introduced at Cannes in 1955, replacing the Grand Prix du Festival.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'In Oppenheimer (2023), Kodak had to invent a brand-new film stock specifically for the movie. What was it?',
     options: ['Glow-in-the-dark 35mm', '65mm black-and-white IMAX film', 'Infrared 70mm film', 'Color-shifting nitrate film'],
@@ -381,7 +381,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'Previously, large-format 65mm IMAX black-and-white film stock did not exist until Hoyte van Hoytema and Nolan requested it.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Which famous movie composer has received over 50 Academy Award nominations—the most of any living person?',
     options: ['Hans Zimmer', 'John Williams', 'Ennio Morricone', 'Danny Elfman'],
@@ -389,7 +389,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'John Williams has won five Oscars and composed the scores for Star Wars, Jaws, Jurassic Park, and Schindler’s List.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'In Goodfellas (1990), the famous "Funny how?" restaurant scene between Joe Pesci and Ray Liotta was inspired by what?',
     options: ['A Shakespeare play', 'A real encounter Joe Pesci had with a mobster as a young waiter', 'A deleted Godfather scene', 'A stand-up comedy routine'],
@@ -397,7 +397,7 @@ export const FUN_FACTS_QUESTIONS: RawQuestion[] = [
     fact: 'Scorsese kept the other actors at the table unaware of the script change so their nervous laughter was genuine.',
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'What is the standard frame rate for theatrical motion pictures since the late 1920s?',
     options: ['16 frames per second', '24 frames per second', '30 frames per second', '60 frames per second'],

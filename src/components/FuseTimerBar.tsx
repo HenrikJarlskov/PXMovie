@@ -348,3 +348,90 @@ export const StandardTimerBar: React.FC<StandardTimerBarProps> = React.memo(
 );
 
 StandardTimerBar.displayName = 'StandardTimerBar';
+
+interface ReadingTimerBarProps {
+  phaseEndsAt: number | null;
+  clockOffsetMs: number;
+  durationSeconds?: number;
+  label?: string;
+}
+
+/**
+ * Smooth 60fps compositor-only (scaleX) 5-second reading preview bar shown
+ * right after the 3-2-1 countdown so participants can read the question before
+ * answer options unlock and the round timer starts.
+ */
+export const ReadingTimerBar: React.FC<ReadingTimerBarProps> = React.memo(
+  ({
+    phaseEndsAt,
+    clockOffsetMs,
+    durationSeconds = 5,
+    label = 'Read the Question · Options & Timer Unlock In',
+  }) => {
+    const fillRef = useRef<HTMLDivElement | null>(null);
+    const secTextRef = useRef<HTMLSpanElement | null>(null);
+    const lastSecRef = useRef(-1);
+
+    useEffect(() => {
+      const totalMs = Math.max(1000, durationSeconds * 1000);
+      let rafId = 0;
+
+      const tick = () => {
+        const nowServer = Date.now() + clockOffsetMs;
+        const leftMs = phaseEndsAt ? Math.max(0, phaseEndsAt - nowServer) : 0;
+        const ratio = Math.max(0, Math.min(1, leftMs / totalMs));
+        const sec = Math.max(1, Math.ceil(leftMs / 1000));
+
+        if (sec !== lastSecRef.current) {
+          lastSecRef.current = sec;
+          if (secTextRef.current) {
+            secTextRef.current.textContent = `${sec}s`;
+          }
+        }
+
+        if (fillRef.current) {
+          fillRef.current.style.transform = `scaleX(${ratio})`;
+        }
+
+        if (leftMs > 0) {
+          rafId = requestAnimationFrame(tick);
+        }
+      };
+
+      tick();
+      return () => {
+        if (rafId) cancelAnimationFrame(rafId);
+      };
+    }, [phaseEndsAt, clockOffsetMs, durationSeconds]);
+
+    return (
+      <div className="mt-3 rounded-xl border border-sky-400/40 bg-sky-500/[0.08] p-3.5">
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <span className="flex items-center gap-1.5 font-semibold text-sky-200">
+            <Clock className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+            <span>{label}</span>
+          </span>
+          <span
+            ref={secTextRef}
+            className="font-mono text-sm sm:text-base font-bold text-sky-200 tabular-nums"
+          >
+            {durationSeconds}s
+          </span>
+        </div>
+
+        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#101622]">
+          <div
+            ref={fillRef}
+            className="h-full w-full origin-left bg-gradient-to-r from-sky-400 via-[#E5B454] to-amber-300"
+            style={{
+              transform: 'scaleX(1)',
+              willChange: 'transform',
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
+);
+
+ReadingTimerBar.displayName = 'ReadingTimerBar';

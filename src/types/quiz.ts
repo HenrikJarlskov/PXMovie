@@ -10,16 +10,19 @@ export type QuizCategory =
   | 'Exempt from the Script'
   | 'Plot Summary'
   | 'Picture this'
-  | 'In Character';
+  | 'Role Call'
+  | 'In Character'
+  | 'Posterchild';
 
-export type QuizDifficulty = 'Easy' | 'Medium' | 'Hard';
+export type QuizDifficulty = 'Easy' | 'Normal' | 'Hard';
 
 export type QuestionMode =
   | 'SELECT_RIGHT'
   | 'REMOVE_WRONG'
   | 'ORDER_ITEMS'
   | 'MATCH_ACTOR_MOVIE'
-  | 'MULTI_SELECT_CHARACTERS';
+  | 'MULTI_SELECT_CHARACTERS'
+  | 'GUESS_CHARACTER_MOVIE';
 
 export type QuestionMediaType = 'picture' | 'clip' | 'sound';
 
@@ -104,6 +107,17 @@ export interface InCharacterData {
   characterNotes?: [string, string, string, string];
 }
 
+export interface CharacterMovieData {
+  imageUrl: string;
+  imageAlt: string;
+  /** 4 distinct movie title options (0..3); character choices live in `options` (0..3). */
+  movieOptions: [string, string, string, string];
+  /** Correct movie option index (0..3). Revealed only on REVEAL / Host preview. */
+  correctMovieIndex?: 0 | 1 | 2 | 3;
+  /** Verified theatrical release year revealed on REVEAL / Host preview. */
+  year?: number;
+}
+
 export interface QuestionMedia {
   type: QuestionMediaType;
   /** Generated 16:9 cinema still URL for type === 'picture' */
@@ -137,6 +151,7 @@ export interface QuizQuestion {
   scriptData?: ScriptExcerptData;
   plotSummaryData?: PlotSummaryData;
   inCharacterData?: InCharacterData;
+  characterMovieData?: CharacterMovieData;
 }
 
 export interface SanitizedQuestion {
@@ -161,12 +176,21 @@ export interface SanitizedQuestion {
   scriptData?: ScriptExcerptData;
   plotSummaryData?: PlotSummaryData;
   inCharacterData?: InCharacterData;
+  characterMovieData?: CharacterMovieData;
   // Only populated during REVEAL phase or for Quiz Master preview
   correctIndex?: 0 | 1 | 2 | 3;
   fact?: string;
 }
 
-export type RoomStatus = 'LOBBY' | 'COUNTDOWN' | 'QUESTION' | 'REVEAL' | 'STATUS' | 'FINISHED';
+export type RoomStatus =
+  | 'LOBBY'
+  | 'KICKOFF'
+  | 'COUNTDOWN'
+  | 'READING'
+  | 'QUESTION'
+  | 'REVEAL'
+  | 'STATUS'
+  | 'FINISHED';
 
 export interface RaceStatusEntry {
   participantId: string;
@@ -216,6 +240,9 @@ export interface ParticipantPublicState {
   lastMatchCount?: number | null;
   lastSubmittedCharacters?: number[] | null;
   lastCharacterExactMatches?: number | null;
+  lastSubmittedCharacterIndex?: number | null;
+  lastSubmittedMovieIndex?: number | null;
+  lastCharacterMovieHits?: number | null;
   rank: number;
   previousRank: number | null;
   rankDelta: number;
@@ -241,6 +268,7 @@ export interface RoomPublicState {
   questionCount: number;
   maxParticipants: number;
   timeLimitSeconds: number;
+  difficulty: QuizDifficulty;
   status: RoomStatus;
   currentQuestionIndex: number;
   phaseEndsAt: number | null;
@@ -294,11 +322,15 @@ export interface CustomHostQuestion {
   plotSummaryData?: PlotSummaryData;
   /** Starred in this Movie: 4 unique Actor <-> Movie pairs */
   matchPairs?: [CustomMatchPair, CustomMatchPair, CustomMatchPair, CustomMatchPair];
-  /** In Character: actor name, optional portrait URL, and 1..4 checked correct character indices */
+  /** Role Call (actor checklist): actor name, optional portrait URL, and 1..4 checked correct character indices */
   inCharacterActorName?: string;
   inCharacterPortraitUrl?: string;
   inCharacterCorrectIndices?: number[];
   inCharacterNotes?: [string, string, string, string];
+  /** In Character (portrait dual-guess): 4 movie options, correct movie index, and optional release year */
+  characterMovieOptions?: [string, string, string, string];
+  characterMovieCorrectIndex?: 0 | 1 | 2 | 3;
+  characterMovieYear?: number;
 }
 
 export interface CreateQuizPayload {
@@ -306,6 +338,7 @@ export interface CreateQuizPayload {
   questionCount: number;
   maxParticipants: number;
   timeLimitSeconds: number;
+  difficulty?: QuizDifficulty;
   customQuestions?: CustomHostQuestion[];
 }
 

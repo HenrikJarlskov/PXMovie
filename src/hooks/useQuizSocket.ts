@@ -29,6 +29,8 @@ export function useQuizSocket({
   const [submittedOrder, setSubmittedOrder] = useState<number[] | null>(null);
   const [submittedMatches, setSubmittedMatches] = useState<number[] | null>(null);
   const [submittedCharacters, setSubmittedCharacters] = useState<number[] | null>(null);
+  const [submittedCharacterIndex, setSubmittedCharacterIndex] = useState<number | null>(null);
+  const [submittedMovieIndex, setSubmittedMovieIndex] = useState<number | null>(null);
   const [lastMistake, setLastMistake] = useState(false);
   const [chatMessages, setChatMessages] = useState<LobbyChatMessage[]>([]);
 
@@ -120,6 +122,16 @@ export function useQuizSocket({
             setSubmittedCharacters(
               Array.isArray(msg.submittedCharacters) ? msg.submittedCharacters : null
             );
+            setSubmittedCharacterIndex(
+              typeof msg.submittedCharacterIndex === 'number'
+                ? msg.submittedCharacterIndex
+                : null
+            );
+            setSubmittedMovieIndex(
+              typeof msg.submittedMovieIndex === 'number'
+                ? msg.submittedMovieIndex
+                : null
+            );
             if (msg.state) {
               setClockOffsetMs(msg.state.serverNow - Date.now());
               setRoomState(msg.state);
@@ -167,12 +179,19 @@ export function useQuizSocket({
             });
             if (Array.isArray(msg.eliminatedIndices)) {
               setEliminatedIndices(msg.eliminatedIndices);
-            } else if (incoming.status === 'COUNTDOWN' || incoming.status === 'LOBBY') {
+            } else if (
+              incoming.status === 'KICKOFF' ||
+              incoming.status === 'COUNTDOWN' ||
+              incoming.status === 'READING' ||
+              incoming.status === 'LOBBY'
+            ) {
               setEliminatedIndices([]);
               setSelectedIndex(null);
               setSubmittedOrder(null);
               setSubmittedMatches(null);
               setSubmittedCharacters(null);
+              setSubmittedCharacterIndex(null);
+              setSubmittedMovieIndex(null);
               setLastMistake(false);
             }
             if (typeof msg.selectedIndex === 'number' || msg.selectedIndex === null) {
@@ -186,6 +205,18 @@ export function useQuizSocket({
             }
             if (Array.isArray(msg.submittedCharacters) || msg.submittedCharacters === null) {
               setSubmittedCharacters(msg.submittedCharacters);
+            }
+            if (
+              typeof msg.submittedCharacterIndex === 'number' ||
+              msg.submittedCharacterIndex === null
+            ) {
+              setSubmittedCharacterIndex(msg.submittedCharacterIndex);
+            }
+            if (
+              typeof msg.submittedMovieIndex === 'number' ||
+              msg.submittedMovieIndex === null
+            ) {
+              setSubmittedMovieIndex(msg.submittedMovieIndex);
             }
           }
         } catch {
@@ -306,6 +337,22 @@ export function useQuizSocket({
     [roomCode, sendMessage]
   );
 
+  const submitCharacterMovie = useCallback(
+    (characterIndex: number, movieIndex: number) => {
+      if (!roomCode || !participantIdRef.current) return;
+      setSubmittedCharacterIndex(characterIndex);
+      setSubmittedMovieIndex(movieIndex);
+      sendMessage({
+        type: 'player:submit_character_movie',
+        roomCode,
+        participantId: participantIdRef.current,
+        characterIndex,
+        movieIndex,
+      });
+    },
+    [roomCode, sendMessage]
+  );
+
   const sendLobbyChat = useCallback(
     (text: string) => {
       if (!roomCode || !role) return;
@@ -333,6 +380,8 @@ export function useQuizSocket({
     submittedOrder,
     submittedMatches,
     submittedCharacters,
+    submittedCharacterIndex,
+    submittedMovieIndex,
     lastMistake,
     chatMessages,
     startNextQuestion,
@@ -344,6 +393,7 @@ export function useQuizSocket({
     submitOrder,
     submitMatches,
     submitCharacters,
+    submitCharacterMovie,
     sendLobbyChat,
   };
 }

@@ -11,6 +11,7 @@ import {
   Keyboard,
   ArrowUpDown,
   Link2,
+  Sparkles,
   UserCheck,
 } from 'lucide-react';
 import { FUNNY_AVATARS } from '../data/avatars';
@@ -18,15 +19,17 @@ import type { LobbyChatMessage, RoomPublicState } from '../types/quiz';
 import { AvatarImage } from './AvatarImage';
 import { SoundToggle } from './SoundToggle';
 import { LobbyChat } from './LobbyChat';
-import { FuseTimerBar, StandardTimerBar } from './FuseTimerBar';
+import { FuseTimerBar, ReadingTimerBar, StandardTimerBar } from './FuseTimerBar';
 import { QuestionMediaStage } from './QuestionMediaStage';
 import { QuoteStage } from './QuoteStage';
 import { ScriptExcerptStage } from './ScriptExcerptStage';
 import { PlotSummaryStage } from './PlotSummaryStage';
 import { OrderQuestionInput } from './OrderQuestionInput';
 import { MatchActorMovieInput } from './MatchActorMovieInput';
-import { InCharacterInput } from './InCharacterInput';
+import { InCharacterActorBanner, InCharacterInput } from './InCharacterInput';
+import { CharacterMovieInput, CharacterMoviePortraitStage } from './CharacterMovieInput';
 import { FinaleFireFrame } from './FinaleFireFrame';
+import { KickoffSequence } from './KickoffSequence';
 import { quizAudio } from '../utils/sound';
 import { triggerAnswerRevealEffects } from '../utils/effects';
 import { useScreenWakeLock } from '../hooks/useScreenWakeLock';
@@ -61,6 +64,8 @@ interface PlayerViewProps {
   submittedOrder: number[] | null;
   submittedMatches: number[] | null;
   submittedCharacters: number[] | null;
+  submittedCharacterIndex: number | null;
+  submittedMovieIndex: number | null;
   lastMistake: boolean;
   chatMessages: LobbyChatMessage[];
   onSendChat: (text: string) => void;
@@ -70,6 +75,7 @@ interface PlayerViewProps {
   onSubmitOrder: (order: number[]) => void;
   onSubmitMatches: (matches: number[]) => void;
   onSubmitCharacters: (selectedIndices: number[]) => void;
+  onSubmitCharacterMovie: (characterIndex: number, movieIndex: number) => void;
   onGoHome: () => void;
 }
 
@@ -88,6 +94,8 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   submittedOrder,
   submittedMatches,
   submittedCharacters,
+  submittedCharacterIndex,
+  submittedMovieIndex,
   lastMistake,
   chatMessages,
   onSendChat,
@@ -97,6 +105,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   onSubmitOrder,
   onSubmitMatches,
   onSubmitCharacters,
+  onSubmitCharacterMovie,
   onGoHome,
 }) => {
   const [name, setName] = useState('');
@@ -262,7 +271,8 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
       me?.hasAnswered ||
       activeQuestion.mode === 'ORDER_ITEMS' ||
       activeQuestion.mode === 'MATCH_ACTOR_MOVIE' ||
-      activeQuestion.mode === 'MULTI_SELECT_CHARACTERS'
+      activeQuestion.mode === 'MULTI_SELECT_CHARACTERS' ||
+      activeQuestion.mode === 'GUESS_CHARACTER_MOVIE'
     ) {
       return;
     }
@@ -548,6 +558,21 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
     );
   }
 
+  // OSCARS PREMIERE KICKOFF ANIMATION BEFORE QUESTION 1 COUNTDOWN
+  if (roomState.status === 'KICKOFF') {
+    return (
+      <KickoffSequence
+        quizName={roomState.quizName}
+        questionCount={roomState.questionCount}
+        participants={roomState.participants}
+        phaseEndsAt={roomState.phaseEndsAt}
+        clockOffsetMs={clockOffsetMs}
+        isHost={false}
+        connected={connected}
+      />
+    );
+  }
+
   const q = roomState.currentQuestion;
   const myRank =
     roomState.participants.findIndex((p) => p.id === participantId) + 1;
@@ -555,7 +580,11 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   // COUNTDOWN BEFORE QUESTION
   if (roomState.status === 'COUNTDOWN' && q) {
     return (
-      <main className="mx-auto flex min-h-[75vh] max-w-xl flex-col items-center justify-center px-4 py-10 text-center">
+      <main
+        className={`mx-auto flex min-h-[75vh] max-w-xl flex-col items-center justify-center px-4 py-10 text-center ${
+          q.index === 0 ? 'animate-countdown-dissolve-in' : ''
+        }`}
+      >
         {q.isFinale ? (
           <div className="mb-3 inline-flex items-center gap-2 text-sm sm:text-base font-bold text-amber-200">
             <Flame className="h-5 w-5 text-orange-400 animate-fuse-spark" aria-hidden="true" />
@@ -586,44 +615,50 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
         </p>
 
         <h1 className="mt-3 font-display text-2xl sm:text-3xl font-bold text-[#F4F1EA]">
-          {q.mode === 'MULTI_SELECT_CHARACTERS'
-            ? 'In Character · Check All Played'
-            : q.mode === 'MATCH_ACTOR_MOVIE'
-              ? 'Match Actor to Movie'
-              : q.mode === 'ORDER_ITEMS'
-                ? 'Order from Top to Bottom'
-                : q.mode === 'SELECT_RIGHT'
-                  ? 'Select the Right Option'
-                  : 'Remove the 3 Wrong Answers'}
+          {q.mode === 'GUESS_CHARACTER_MOVIE'
+            ? 'In Character · Character & Movie'
+            : q.mode === 'MULTI_SELECT_CHARACTERS'
+              ? 'Role Call · Check All Played'
+              : q.mode === 'MATCH_ACTOR_MOVIE'
+                ? 'Match Actor to Movie'
+                : q.mode === 'ORDER_ITEMS'
+                  ? 'Order from Top to Bottom'
+                  : q.mode === 'SELECT_RIGHT'
+                    ? 'Select the Right Option'
+                    : 'Remove the 3 Wrong Answers'}
         </h1>
         <p className="mt-2 max-w-sm text-sm text-[#9BA4B8]">
           {q.isFinale
             ? `Double points on a half-time ${q.roundTimeLimitSeconds}s clock (-50% time) — finish strong!`
             : q.isQuickRound
               ? `Double points on a short ${q.roundTimeLimitSeconds}s dynamite fuse — react fast!`
-              : q.mode === 'MULTI_SELECT_CHARACTERS'
-                ? 'Check off every character this actor/actress has played (1 to 4 options can be right!).'
-                : q.mode === 'MATCH_ACTOR_MOVIE'
-                ? 'Drag each actor portrait on the left onto the movie they starred in on the right.'
-                : q.mode === 'ORDER_ITEMS' && q.orderData
-                  ? `Drag the 4 options into order by ${q.orderData.criterionLabel.toLowerCase()} (${q.orderData.directionLabel.toLowerCase()}).`
-                  : q.quoteData
-                    ? 'Read the famous movie quote and pick the redacted word!'
-                    : q.scriptData
-                      ? 'Read the screenplay lines closely and identify the movie!'
-                      : q.plotSummaryData
-                        ? 'Decode the funny plot summary and pick the movie!'
-                        : q.media?.type === 'sound'
-                          ? 'Listen closely to the movie sound clip and identify the film!'
-                          : q.media?.type === 'clip'
-                            ? 'Watch the movie clip closely and guess the title!'
-                            : q.category === 'Picture this'
-                              ? 'Picture this — study the famous movie scene still and guess the film!'
-                              : q.media?.type === 'picture'
-                              ? 'Study the movie still and guess which film it is from!'
-                              : q.mode === 'SELECT_RIGHT'
-                                ? 'Tap the single correct answer as accurately and quickly as you can.'
-                                : 'Tap all 3 wrong answers to cross them out. Don’t tap the right one!'}
+              : q.mode === 'GUESS_CHARACTER_MOVIE'
+                ? 'Study the character portrait, then pick both the character and the movie they come from!'
+                : q.mode === 'MULTI_SELECT_CHARACTERS'
+                  ? 'Check off every character this actor/actress has played (1 to 4 options can be right!).'
+                  : q.mode === 'MATCH_ACTOR_MOVIE'
+                    ? 'Drag each actor portrait on the left onto the movie they starred in on the right.'
+                    : q.mode === 'ORDER_ITEMS' && q.orderData
+                      ? `Drag the 4 options into order by ${q.orderData.criterionLabel.toLowerCase()} (${q.orderData.directionLabel.toLowerCase()}).`
+                      : q.quoteData
+                        ? 'Read the famous movie quote and pick the redacted word!'
+                        : q.scriptData
+                          ? 'Read the screenplay lines closely and identify the movie!'
+                          : q.plotSummaryData
+                            ? 'Decode the funny plot summary and pick the movie!'
+                            : q.media?.type === 'sound'
+                              ? 'Listen closely to the movie sound clip and identify the film!'
+                              : q.media?.type === 'clip'
+                                ? 'Watch the movie clip closely and guess the title!'
+                                : q.category === 'Picture this'
+                                  ? 'Picture this — study the famous movie scene still and guess the film!'
+                                  : q.category === 'Posterchild'
+                                    ? 'Posterchild — spot the movie from its text-free poster!'
+                                    : q.media?.type === 'picture'
+                                      ? 'Study the movie still and guess which film it is from!'
+                                      : q.mode === 'SELECT_RIGHT'
+                                        ? 'Tap the single correct answer as accurately and quickly as you can.'
+                                        : 'Tap all 3 wrong answers to cross them out. Don’t tap the right one!'}
         </p>
 
         <div
@@ -680,6 +715,16 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
         </div>
       </div>
 
+      {/* 5-Second Question Reading Preview Bar before Options & Timer Unlock */}
+      {roomState.status === 'READING' && q && (
+        <ReadingTimerBar
+          phaseEndsAt={roomState.phaseEndsAt}
+          clockOffsetMs={clockOffsetMs}
+          durationSeconds={5}
+          label="Read Carefully · Options & Timer Unlock In"
+        />
+      )}
+
       {/* Timer Bar (60fps RAF Burning Filmstrip on Quick Rounds, Compositor scaleX Bar otherwise) */}
       {roomState.status === 'QUESTION' &&
         q &&
@@ -687,10 +732,15 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
           <div className="mt-3">
             <div className="flex items-center justify-between text-xs">
               <span className="flex items-center gap-1.5 font-semibold">
-                {q.mode === 'MULTI_SELECT_CHARACTERS' ? (
+                {q.mode === 'GUESS_CHARACTER_MOVIE' ? (
+                  <>
+                    <Sparkles className="h-4 w-4 text-[#E5B454]" aria-hidden="true" />
+                    <span className="text-[#E5B454]">In Character · Character &amp; Movie</span>
+                  </>
+                ) : q.mode === 'MULTI_SELECT_CHARACTERS' ? (
                   <>
                     <UserCheck className="h-4 w-4 text-teal-400" aria-hidden="true" />
-                    <span className="text-teal-300">In Character · Check 1–4 Played</span>
+                    <span className="text-teal-300">Role Call · Check 1–4 Played</span>
                   </>
                 ) : q.mode === 'MATCH_ACTOR_MOVIE' ? (
                   <>
@@ -734,10 +784,15 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
             roundTimeLimitSeconds={q.roundTimeLimitSeconds}
             isFinale={q.isFinale}
             modeHeader={
-              q.mode === 'MULTI_SELECT_CHARACTERS' ? (
+              q.mode === 'GUESS_CHARACTER_MOVIE' ? (
+                <>
+                  <Sparkles className="h-4 w-4 text-[#E5B454]" aria-hidden="true" />
+                  <span className="text-[#E5B454]">In Character · Character &amp; Movie</span>
+                </>
+              ) : q.mode === 'MULTI_SELECT_CHARACTERS' ? (
                 <>
                   <UserCheck className="h-4 w-4 text-teal-400" aria-hidden="true" />
-                  <span className="text-teal-300">In Character · Check 1–4 Played</span>
+                  <span className="text-teal-300">Role Call · Check 1–4 Played</span>
                 </>
               ) : q.mode === 'MATCH_ACTOR_MOVIE' ? (
                 <>
@@ -857,22 +912,27 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
                     )}
                     <span className="text-sm font-semibold text-[#F4F1EA]">
                       {me.lastWasCorrect
-                        ? q.mode === 'MULTI_SELECT_CHARACTERS'
-                          ? 'Spot On — All 4/4 Characters Right!'
-                          : q.mode === 'MATCH_ACTOR_MOVIE'
-                            ? 'All 4 Cast Matched (4/4)!'
-                            : q.mode === 'ORDER_ITEMS'
-                              ? 'Perfect Order (4/4)!'
-                              : 'Correct!'
+                        ? q.mode === 'GUESS_CHARACTER_MOVIE'
+                          ? '2/2 Perfect Match — Character & Movie!'
+                          : q.mode === 'MULTI_SELECT_CHARACTERS'
+                            ? 'Spot On — All 4/4 Characters Right!'
+                            : q.mode === 'MATCH_ACTOR_MOVIE'
+                              ? 'All 4 Cast Matched (4/4)!'
+                              : q.mode === 'ORDER_ITEMS'
+                                ? 'Perfect Order (4/4)!'
+                                : 'Correct!'
                         : me.lastPointsEarned > 0
-                          ? q.mode === 'MULTI_SELECT_CHARACTERS' &&
-                            typeof me.lastCharacterExactMatches === 'number'
-                            ? `${me.lastCharacterExactMatches}/4 characters right — Partial credit`
-                            : q.mode === 'MATCH_ACTOR_MOVIE' && typeof me.lastMatchCount === 'number'
-                              ? `${me.lastMatchCount}/4 matched — Partial credit`
-                              : q.mode === 'ORDER_ITEMS' && typeof me.lastOrderMatches === 'number'
-                                ? `${me.lastOrderMatches}/4 in position — Partial credit`
-                                : 'Time up — Partial credit'
+                          ? q.mode === 'GUESS_CHARACTER_MOVIE' &&
+                            typeof me.lastCharacterMovieHits === 'number'
+                            ? `${me.lastCharacterMovieHits}/2 matched — Partial credit`
+                            : q.mode === 'MULTI_SELECT_CHARACTERS' &&
+                                typeof me.lastCharacterExactMatches === 'number'
+                              ? `${me.lastCharacterExactMatches}/4 characters right — Partial credit`
+                              : q.mode === 'MATCH_ACTOR_MOVIE' && typeof me.lastMatchCount === 'number'
+                                ? `${me.lastMatchCount}/4 matched — Partial credit`
+                                : q.mode === 'ORDER_ITEMS' && typeof me.lastOrderMatches === 'number'
+                                  ? `${me.lastOrderMatches}/4 in position — Partial credit`
+                                  : 'Time up — Partial credit'
                           : 'Incorrect'}
                     </span>
                   </div>
@@ -891,8 +951,53 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
             )
           )}
 
-          {/* Answer Options — In Character Checklist, Match Actor-Movie, Drag-to-Order, or 4-Option Grid */}
-          {q.mode === 'MULTI_SELECT_CHARACTERS' && q.inCharacterData ? (
+          {/* 5-Second READING Preview: show visual clue/actor banner without revealing options yet */}
+          {roomState.status === 'READING' ? (
+            <>
+              {q.mode === 'MULTI_SELECT_CHARACTERS' && q.inCharacterData && (
+                <InCharacterActorBanner data={q.inCharacterData} />
+              )}
+              {q.mode === 'GUESS_CHARACTER_MOVIE' && q.characterMovieData && (
+                <CharacterMoviePortraitStage
+                  data={q.characterMovieData}
+                  subtitle="Study the character portrait — options unlock in a moment"
+                />
+              )}
+              {q.mode === 'ORDER_ITEMS' && q.orderData && (
+                <div className="mt-4 rounded-xl border border-[#2C3344] bg-[#0D0F14] p-4">
+                  <p className="text-xs font-semibold text-sky-300">
+                    Ordering Criterion: {q.orderData.criterionLabel} ({q.orderData.directionLabel})
+                  </p>
+                </div>
+              )}
+              <div className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-sky-400/35 bg-sky-500/[0.07] px-4 py-4 text-center text-xs sm:text-sm font-medium text-sky-100">
+                <Lock className="h-4 w-4 shrink-0 text-sky-300" aria-hidden="true" />
+                <span>
+                  Take a moment to read the question — answer options &amp; timer unlock in a few
+                  seconds!
+                </span>
+              </div>
+            </>
+          ) : q.mode === 'GUESS_CHARACTER_MOVIE' && q.characterMovieData ? (
+            <CharacterMovieInput
+              questionKey={`${q.index}-${q.id}`}
+              characterOptions={q.options}
+              characterMovieData={q.characterMovieData}
+              correctCharacterIndex={q.correctIndex}
+              isReveal={roomState.status === 'REVEAL'}
+              locked={hasLocked}
+              submittedCharacterIndex={
+                submittedCharacterIndex ?? me?.lastSubmittedCharacterIndex ?? null
+              }
+              submittedMovieIndex={
+                submittedMovieIndex ?? me?.lastSubmittedMovieIndex ?? null
+              }
+              onSubmitCharacterMovie={(charIdx, movieIdx) => {
+                quizAudio.lockIn();
+                onSubmitCharacterMovie(charIdx, movieIdx);
+              }}
+            />
+          ) : q.mode === 'MULTI_SELECT_CHARACTERS' && q.inCharacterData ? (
             <InCharacterInput
               questionKey={`${q.index}-${q.id}`}
               options={q.options}
@@ -985,13 +1090,15 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
                           onEliminateOption(idx);
                         }
                       }}
-                      className={`flex min-h-[60px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left transition-all cursor-pointer disabled:cursor-default ${buttonClasses}`}
+                      className={`flex min-h-[60px] w-full items-center justify-between gap-3 rounded-xl border px-3.5 sm:px-4 py-3.5 text-left transition-all cursor-pointer disabled:cursor-default ${buttonClasses}`}
                     >
-                      <div className="flex items-center gap-3.5">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#202634] font-mono text-xs font-bold text-[#C8CFDE]">
+                      <div className="flex min-w-0 flex-1 items-start sm:items-center gap-3">
+                        <span className="mt-0.5 sm:mt-0 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#202634] font-mono text-xs font-bold text-[#C8CFDE]">
                           {OPTION_LETTERS[idx]}
                         </span>
-                        <span className="text-base font-medium leading-snug">{opt}</span>
+                        <span className="min-w-0 flex-1 break-words whitespace-normal text-sm sm:text-base font-medium leading-snug">
+                          {opt}
+                        </span>
                       </div>
 
                       {roomState.status === 'QUESTION' &&
@@ -1035,10 +1142,11 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
             </>
           )}
 
-          {/* Lock-in Status During Question (InCharacterInput renders its own locked bar) */}
+          {/* Lock-in Status During Question (InCharacterInput & CharacterMovieInput render their own locked bar) */}
           {roomState.status === 'QUESTION' &&
             hasLocked &&
-            q.mode !== 'MULTI_SELECT_CHARACTERS' && (
+            q.mode !== 'MULTI_SELECT_CHARACTERS' &&
+            q.mode !== 'GUESS_CHARACTER_MOVIE' && (
               <div className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-[#2C3344] bg-[#0D0F14] px-4 py-3 text-sm text-[#C8CFDE]">
                 <Lock className="h-4 w-4 text-[#E5B454]" aria-hidden="true" />
                 {q.mode === 'MATCH_ACTOR_MOVIE'

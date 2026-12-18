@@ -234,10 +234,10 @@ export const MatchActorMovieInput: React.FC<MatchActorMovieInputProps> = ({
                     : 'border-[#2C3344] bg-[#0D0F14] text-[#F4F1EA]'
                 }`}
               >
-                <div className="flex min-w-0 items-center gap-3">
+                <div className="flex min-w-0 flex-1 items-start gap-3">
                   <ActorPortrait actor={correctActor} size="sm" />
-                  <div className="min-w-0">
-                    <p className="truncate text-sm sm:text-base font-semibold text-[#F4F1EA]">
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words whitespace-normal text-sm sm:text-base font-semibold leading-snug text-[#F4F1EA]">
                       {movieTitle}
                       {correctActor.movieYear ? (
                         <span className="ml-1.5 font-mono text-xs font-normal text-[#9BA4B8] tabular-nums">
@@ -245,14 +245,14 @@ export const MatchActorMovieInput: React.FC<MatchActorMovieInputProps> = ({
                         </span>
                       ) : null}
                     </p>
-                    <p className="mt-0.5 truncate text-xs text-[#E5B454]">
+                    <p className="mt-0.5 break-words whitespace-normal text-xs leading-snug text-[#E5B454]">
                       {correctActor.name}
                       {correctActor.role ? (
                         <span className="text-[#9BA4B8]"> · {correctActor.role}</span>
                       ) : null}
                     </p>
                     {playerMatches && !matchedCorrectly && playerActor && (
-                      <p className="mt-0.5 truncate text-[11px] text-rose-300/90">
+                      <p className="mt-0.5 break-words whitespace-normal text-[11px] text-rose-300/90">
                         You matched: {playerActor.name}
                       </p>
                     )}
@@ -308,7 +308,7 @@ export const MatchActorMovieInput: React.FC<MatchActorMovieInputProps> = ({
       </div>
 
       {/* Side-by-side Matching Board: Actors Left, Movie Boxes Right */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-4">
         {/* Left Column: 4 Actor / Actress Portraits */}
         <div>
           <p className="mb-2 text-xs font-semibold text-[#C8CFDE]">
@@ -375,7 +375,7 @@ export const MatchActorMovieInput: React.FC<MatchActorMovieInputProps> = ({
                   />
 
                   <div className="min-w-0 flex-1">
-                    <p className="line-clamp-2 text-xs sm:text-sm font-semibold leading-snug text-[#F4F1EA]">
+                    <p className="break-words whitespace-normal text-xs sm:text-sm font-semibold leading-snug text-[#F4F1EA]">
                       {actor.name}
                     </p>
                     <p className="mt-1 text-[11px] text-[#8D96AA]">
@@ -420,7 +420,7 @@ export const MatchActorMovieInput: React.FC<MatchActorMovieInputProps> = ({
                       assignActorToMovie(selectedActorIdx, movieIdx);
                     }
                   }}
-                  className={`flex min-h-[82px] sm:min-h-[90px] flex-col justify-center rounded-xl border p-2.5 sm:p-3 transition-all ${
+                  className={`flex min-h-[82px] sm:min-h-[90px] flex-col justify-center rounded-xl border p-2 sm:p-3 transition-all ${
                     locked
                       ? 'border-[#E5B454]/45 bg-[#E5B454]/10'
                       : isDropTarget
@@ -434,7 +434,7 @@ export const MatchActorMovieInput: React.FC<MatchActorMovieInputProps> = ({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0 flex-1">
-                      <p className="line-clamp-2 text-xs sm:text-sm font-semibold leading-snug text-[#F4F1EA]">
+                      <p className="break-words whitespace-normal text-xs sm:text-sm font-semibold leading-snug text-[#F4F1EA]">
                         {movieTitle}
                       </p>
                       {assignedActor ? (
@@ -444,10 +444,10 @@ export const MatchActorMovieInput: React.FC<MatchActorMovieInputProps> = ({
                             handleActorDragStart(e, assignedActorIdx!)
                           }
                           onDragEnd={handleDragEnd}
-                          className="mt-1.5 flex items-center gap-2 rounded-lg border border-[#2C3448] bg-[#0D0F14] px-2 py-1"
+                          className="mt-1.5 flex items-center gap-1.5 sm:gap-2 rounded-lg border border-[#2C3448] bg-[#0D0F14] px-1.5 sm:px-2 py-1"
                         >
                           <ActorPortrait actor={assignedActor} size="xs" />
-                          <span className="min-w-0 flex-1 truncate text-[11px] sm:text-xs font-medium text-[#E5B454]">
+                          <span className="min-w-0 flex-1 break-words whitespace-normal text-[11px] sm:text-xs font-medium leading-tight text-[#E5B454]">
                             {assignedActor.name}
                           </span>
                           {!locked && (

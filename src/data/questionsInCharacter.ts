@@ -58,7 +58,7 @@ export const IN_CHARACTER_QUESTIONS: RawInCharacterQuestion[] = [
     wikiSlug: 'Meryl_Streep',
     fallbackPalette: ['#4A2538', '#1F0F18'],
     initials: 'MS',
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     prompt: 'Check every character that Meryl Streep has portrayed in film:',
     items: [
       { character: 'Miranda Priestly', playedByActor: true, note: 'The Devil Wears Prada (2006)' },
@@ -75,7 +75,7 @@ export const IN_CHARACTER_QUESTIONS: RawInCharacterQuestion[] = [
     wikiSlug: 'Leonardo_DiCaprio',
     fallbackPalette: ['#1E3952', '#0E1B28'],
     initials: 'LD',
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     prompt: 'Check every character that Leonardo DiCaprio has played:',
     items: [
       { character: 'Jack Dawson', playedByActor: true, note: 'Titanic (1997)' },
@@ -126,7 +126,7 @@ export const IN_CHARACTER_QUESTIONS: RawInCharacterQuestion[] = [
     wikiSlug: 'Johnny_Depp',
     fallbackPalette: ['#3A2844', '#18101D'],
     initials: 'JD',
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     prompt: 'Check every character that Johnny Depp has brought to life on screen:',
     items: [
       { character: 'Captain Jack Sparrow', playedByActor: true, note: 'Pirates of the Caribbean (2003)' },
@@ -160,7 +160,7 @@ export const IN_CHARACTER_QUESTIONS: RawInCharacterQuestion[] = [
     wikiSlug: 'Sigourney_Weaver',
     fallbackPalette: ['#1E3A4C', '#0E1C26'],
     initials: 'SW',
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     prompt: 'Check every character that Sigourney Weaver has played:',
     items: [
       { character: 'Ellen Ripley', playedByActor: true, note: 'Alien (1979)' },
@@ -194,7 +194,7 @@ export const IN_CHARACTER_QUESTIONS: RawInCharacterQuestion[] = [
     wikiSlug: 'Cate_Blanchett',
     fallbackPalette: ['#253D40', '#0F1B1D'],
     initials: 'CB',
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     prompt: 'Check every character that Cate Blanchett has played:',
     items: [
       { character: 'Galadriel', playedByActor: true, note: 'The Lord of the Rings (2001)' },
@@ -228,7 +228,7 @@ export const IN_CHARACTER_QUESTIONS: RawInCharacterQuestion[] = [
     wikiSlug: 'Natalie_Portman',
     fallbackPalette: ['#422646', '#1B0F1D'],
     initials: 'NP',
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     prompt: 'Check every character that Natalie Portman has played on screen:',
     items: [
       { character: 'Padmé Amidala', playedByActor: true, note: 'Star Wars Prequel Trilogy (1999–2005)' },
@@ -262,7 +262,7 @@ export const IN_CHARACTER_QUESTIONS: RawInCharacterQuestion[] = [
     wikiSlug: 'Kate_Winslet',
     fallbackPalette: ['#23394D', '#0E1821'],
     initials: 'KW',
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     prompt: 'Check every character that Kate Winslet has played:',
     items: [
       { character: 'Rose DeWitt Bukater', playedByActor: true, note: 'Titanic (1997)' },
@@ -279,7 +279,7 @@ export const IN_CHARACTER_QUESTIONS: RawInCharacterQuestion[] = [
     wikiSlug: 'Tom_Cruise',
     fallbackPalette: ['#1E324B', '#0C1521'],
     initials: 'TC',
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     prompt: 'Check every character that Tom Cruise has played in film:',
     items: [
       { character: 'Ethan Hunt', playedByActor: true, note: 'Mission: Impossible (1996)' },
@@ -296,7 +296,7 @@ export const IN_CHARACTER_QUESTIONS: RawInCharacterQuestion[] = [
     wikiSlug: 'Emma_Stone',
     fallbackPalette: ['#4A2940', '#1E101A'],
     initials: 'ES',
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     prompt: 'Check every character that Emma Stone has portrayed:',
     items: [
       { character: 'Mia Dolan', playedByActor: true, note: 'La La Land (2016)' },
@@ -313,7 +313,7 @@ export const IN_CHARACTER_QUESTIONS: RawInCharacterQuestion[] = [
     wikiSlug: 'Christian_Bale',
     fallbackPalette: ['#2C3344', '#12151D'],
     initials: 'CB',
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     prompt: 'Check every character that Christian Bale has played:',
     items: [
       { character: 'Bruce Wayne / Batman', playedByActor: true, note: 'The Dark Knight (2008)' },
@@ -330,7 +330,7 @@ export const IN_CHARACTER_QUESTIONS: RawInCharacterQuestion[] = [
     wikiSlug: 'Anthony_Hopkins',
     fallbackPalette: ['#3A2E2E', '#181313'],
     initials: 'AH',
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     prompt: 'Check every character that Anthony Hopkins has played:',
     items: [
       { character: 'Dr. Hannibal Lecter', playedByActor: true, note: 'The Silence of the Lambs (1991)' },
@@ -347,7 +347,7 @@ export const IN_CHARACTER_QUESTIONS: RawInCharacterQuestion[] = [
     wikiSlug: 'Jodie_Foster',
     fallbackPalette: ['#3A2C45', '#1A1320'],
     initials: 'JF',
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     prompt: 'Check every character that Jodie Foster has played in film:',
     items: [
       { character: 'Clarice Starling', playedByActor: true, note: 'The Silence of the Lambs (1991)' },
@@ -364,7 +364,7 @@ export const IN_CHARACTER_QUESTIONS: RawInCharacterQuestion[] = [
     wikiSlug: 'Samuel_L._Jackson',
     fallbackPalette: ['#3F254A', '#1A0F1F'],
     initials: 'SJ',
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     prompt: 'Check every character that Samuel L. Jackson has played:',
     items: [
       { character: 'Jules Winnfield', playedByActor: true, note: 'Pulp Fiction (1994)' },
@@ -432,7 +432,7 @@ export const IN_CHARACTER_QUESTIONS: RawInCharacterQuestion[] = [
     wikiSlug: 'Julie_Andrews',
     fallbackPalette: ['#23404B', '#0E1B20'],
     initials: 'JA',
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     prompt: 'Check every character that Julie Andrews has portrayed in movies:',
     items: [
       { character: 'Maria von Trapp', playedByActor: true, note: 'The Sound of Music (1965)' },
@@ -449,7 +449,7 @@ export const IN_CHARACTER_QUESTIONS: RawInCharacterQuestion[] = [
     wikiSlug: 'Cillian_Murphy',
     fallbackPalette: ['#273647', '#10171F'],
     initials: 'CM',
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     prompt: 'Check every character that Cillian Murphy has played:',
     items: [
       { character: 'J. Robert Oppenheimer', playedByActor: true, note: 'Oppenheimer (2023)' },

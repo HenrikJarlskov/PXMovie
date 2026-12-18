@@ -91,7 +91,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     mode: 'SELECT_RIGHT',
     prompt: 'Which landmark science-fiction film features this watchful crimson camera lens?',
     options: ['2001: A Space Odyssey', 'Moon', 'Ex Machina', 'Alien'],
@@ -104,7 +104,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Remove the 3 wrong movies to identify which survival drama features this island companion:',
     options: ['Cast Away', 'The Beach', 'Swiss Army Man', 'Captain Phillips'],
@@ -117,7 +117,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     mode: 'SELECT_RIGHT',
     prompt: 'Guess the Oscar-winning comedy-drama from this symmetrical pink alpine landmark:',
     options: [
@@ -166,7 +166,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Watch this rain-soaked escape clip — which acclaimed drama ends its breakout in this storm?',
     options: [
@@ -218,7 +218,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which mind-bending thriller ends with the endlessly debated spinning totem in this clip?',
     options: ['Inception', 'Tenet', 'Memento', 'Doctor Strange'],
@@ -246,7 +246,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which horror classic uses this hypnotic Steadicam glide down a patterned hotel corridor?',
     options: ['The Shining', 'Psycho', 'Hereditary', 'The Sixth Sense'],
@@ -274,7 +274,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Watch this swirling relativistic black hole clip — which sci-fi epic visualized Gargantua?',
     options: ['Interstellar', 'Arrival', 'The Martian', 'Ad Astra'],
@@ -288,7 +288,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which crime classic keeps the glowing golden contents of this opened briefcase a secret?',
     options: ['Pulp Fiction', 'Reservoir Dogs', 'Goodfellas', 'Ocean’s Eleven'],
@@ -302,7 +302,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Remove the 3 wrong films to match this sunset fighter-jet carrier launch clip:',
     options: ['Top Gun', 'Dunkirk', 'Pearl Harbor', 'Independence Day'],
@@ -316,7 +316,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Watch these four crossing energy beams — which 1984 comedy warned never to cross the streams?',
     options: ['Ghostbusters', 'Men in Black', 'Gremlins', 'Beetlejuice'],
@@ -330,7 +330,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     mode: 'SELECT_RIGHT',
     prompt: 'In this clip, a sailboat collides with a painted horizon wall — guess the movie:',
     options: ['The Truman Show', 'Eternal Sunshine of the Spotless Mind', 'Pleasantville', 'Her'],
@@ -372,7 +372,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     mode: 'REMOVE_WRONG',
     prompt: 'Remove the 3 wrong space films to match this untethered astronaut spinning above Earth:',
     options: ['Gravity', 'Apollo 13', 'First Man', 'Passengers'],
@@ -414,7 +414,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'In this Parisian clip, swirling flavors dance like music above a copper pot — guess the film:',
     options: ['Ratatouille', 'Chef', 'Julie & Julia', 'Chocolat'],
@@ -428,7 +428,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     mode: 'REMOVE_WRONG',
     prompt: 'Remove the 3 wrong action movies to identify this blazing red desert storm chase clip:',
     options: ['Mad Max: Fury Road', 'Fast Five', 'The Book of Eli', 'Gladiator'],
@@ -488,7 +488,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Identify the Hitchcock suspense masterpiece from these shrieking staccato string stabs:',
     options: ['Psycho', 'Vertigo', 'The Birds', 'Rear Window'],
@@ -502,7 +502,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     mode: 'SELECT_RIGHT',
     prompt: 'Listen to this famous five-note musical greeting — which 1977 sci-fi classic used it for first contact?',
     options: [
@@ -521,7 +521,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Listen to this melancholic Italian waltz melody — which Mafia masterpiece does it evoke?',
     options: ['The Godfather', 'Scarface', 'The Untouchables', 'Casino'],
@@ -554,7 +554,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     mode: 'SELECT_RIGHT',
     prompt: 'Listen to this relentless 5/4 piano ostinato — which 1978 slasher classic did its director compose it for?',
     options: ['Halloween', 'Friday the 13th', 'A Nightmare on Elm Street', 'Scream'],
@@ -568,7 +568,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which espionage blockbuster thrills audiences with this iconic 5/4 rhythmic spy groove?',
     options: [
@@ -587,7 +587,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     mode: 'SELECT_RIGHT',
     prompt: 'Listen to this haunting desert whistle motif — which Spaghetti Western classic made it legendary?',
     options: [
@@ -606,7 +606,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Remove the 3 wrong sports films to match this triumphant brass training-montage fanfare:',
     options: ['Rocky', 'Raging Bull', 'Creed II', 'Remember the Titans'],
@@ -620,7 +620,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Listen to this sneaking, jazzy chromatic riff — which classic comedy caper does it introduce?',
     options: [
@@ -639,7 +639,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which globe-trotting adventure classic marches forward to this bold brass theme?',
     options: [
@@ -672,7 +672,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Remove the 3 wrong action classics to match this relentless metallic 5-beat industrial percussion:',
     options: [
@@ -691,7 +691,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     mode: 'SELECT_RIGHT',
     prompt: 'Listen to this pulsing slow-motion synth anthem — which 1981 Best Picture winner does it score?',
     options: ['Chariots of Fire', 'Flashdance', 'Footloose', 'Karate Kid'],
@@ -705,7 +705,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'SELECT_RIGHT',
     prompt: 'Which high-seas swashbuckling blockbuster gallops to this driving 6/8 orchestral theme?',
     options: [
@@ -724,7 +724,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     mode: 'REMOVE_WRONG',
     prompt: 'Remove the 3 wrong 1980s comedies to identify this infectious synth-pop riff:',
     options: [
@@ -771,7 +771,7 @@ export const GUESS_MOVIE_QUESTIONS: RawMediaQuestion[] = [
     },
   },
   {
-    difficulty: 'Easy',
+    difficulty: 'Normal',
     mode: 'REMOVE_WRONG',
     prompt: 'Remove the 3 wrong spy thrillers to match this chromatic twangy guitar signature:',
     options: ['Dr. No', 'Austin Powers', 'Tinker Tailor Soldier Spy', 'Tenet'],

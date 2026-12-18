@@ -19,12 +19,12 @@ export const QuoteStage: React.FC<QuoteStageProps> = ({
         compact ? 'p-4' : 'p-5 sm:p-6'
       }`}
     >
-      <div className="flex items-center justify-between gap-3 text-xs text-[#9BA4B8]">
-        <span className="inline-flex items-center gap-1.5 font-semibold text-[#E5B454]">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-[#9BA4B8]">
+        <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[#E5B454]">
           <Quote className="h-3.5 w-3.5" aria-hidden="true" />
           Famous Movie Quote
         </span>
-        <span className="truncate font-medium text-[#C8CFDE]">
+        <span className="break-words font-medium text-[#C8CFDE]">
           {quoteData.movie}
           {quoteData.year ? ` (${quoteData.year})` : ''}
         </span>

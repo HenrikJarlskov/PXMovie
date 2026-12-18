@@ -65,7 +65,7 @@ export const InCharacterActorBanner: React.FC<InCharacterActorBannerProps> = ({
       <div className="min-w-0 flex-1">
         <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E5B454]">
           <UserCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>In Character</span>
+          <span>Role Call</span>
         </p>
         <p
           className={`mt-1 font-display font-bold leading-tight text-[#F4F1EA] ${
@@ -222,10 +222,10 @@ export const InCharacterInput: React.FC<InCharacterInputProps> = ({
                 locked || isReveal ? 'cursor-default' : 'cursor-pointer active:scale-[0.99]'
               }`}
             >
-              <div className="flex min-w-0 items-center gap-3.5">
+              <div className="flex min-w-0 flex-1 items-start sm:items-center gap-3">
                 {isChecked ? (
                   <CheckSquare
-                    className={`h-5 w-5 shrink-0 ${
+                    className={`mt-0.5 sm:mt-0 h-5 w-5 shrink-0 ${
                       isReveal
                         ? isCorrectChar
                           ? 'text-emerald-400'
@@ -236,20 +236,20 @@ export const InCharacterInput: React.FC<InCharacterInputProps> = ({
                   />
                 ) : (
                   <Square
-                    className={`h-5 w-5 shrink-0 ${
+                    className={`mt-0.5 sm:mt-0 h-5 w-5 shrink-0 ${
                       isReveal && isCorrectChar ? 'text-amber-300' : 'text-[#6E778B]'
                     }`}
                     aria-hidden="true"
                   />
                 )}
 
-                <div className="min-w-0">
-                  <p className="text-sm sm:text-base font-semibold leading-snug">
+                <div className="min-w-0 flex-1">
+                  <p className="break-words whitespace-normal text-sm sm:text-base font-semibold leading-snug">
                     {characterName}
                   </p>
                   {noteText && (
                     <p
-                      className={`mt-0.5 text-xs ${
+                      className={`mt-0.5 break-words whitespace-normal text-xs leading-snug ${
                         isCorrectChar ? 'text-emerald-200/85' : 'text-[#9BA4B8]'
                       }`}
                     >

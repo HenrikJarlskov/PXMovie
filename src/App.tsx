@@ -278,6 +278,8 @@ export default function App() {
             submittedOrder={socket.submittedOrder}
             submittedMatches={socket.submittedMatches}
             submittedCharacters={socket.submittedCharacters}
+            submittedCharacterIndex={socket.submittedCharacterIndex}
+            submittedMovieIndex={socket.submittedMovieIndex}
             lastMistake={socket.lastMistake}
             chatMessages={socket.chatMessages}
             onSendChat={socket.sendLobbyChat}
@@ -287,6 +289,7 @@ export default function App() {
             onSubmitOrder={socket.submitOrder}
             onSubmitMatches={socket.submitMatches}
             onSubmitCharacters={socket.submitCharacters}
+            onSubmitCharacterMovie={socket.submitCharacterMovie}
             onGoHome={() => handleNavigate('home', 'join')}
           />
         </Suspense>
