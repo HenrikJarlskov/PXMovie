@@ -16,6 +16,12 @@ import type {
   CreateQuizPayload,
   CustomHostQuestion,
   LobbyChatMessage,
+  LobbyGameHitEvent,
+  LobbyGamePhase,
+  LobbyGamePlayer,
+  LobbyGameState,
+  LobbyGameWinnerInfo,
+  LobbyPopcornAsteroid,
   OptionDistribution,
   OrderCriterion,
   ParticipantPublicState,
@@ -77,6 +83,18 @@ const CREATE_RATE_WINDOW_MS = 60_000;
 const CREATE_RATE_MAX_PER_IP = 20;
 const WS_MSG_WINDOW_MS = 10_000;
 const WS_MSG_MAX_PER_WINDOW = 40;
+const LOBBY_MOVE_WINDOW_MS = 1_000;
+const LOBBY_MOVE_MAX_PER_WINDOW = 35;
+const LOBBY_ARENA_W = 1000;
+const LOBBY_ARENA_H = 560;
+const LOBBY_PLAYER_RADIUS = 30;
+const LOBBY_PLAYER_HIT_RADIUS = 24;
+const LOBBY_TICK_MS = 50;
+const LOBBY_SPAWN_SHIELD_MS = 1800;
+const LOBBY_WINNER_HOLD_MS = 4500;
+const LOBBY_SOLO_RESET_MS = 2200;
+const LOBBY_MAX_POPCORNS = 60;
+const LOBBY_SPAWN_STAGGER_MS = 220;
 const KICKOFF_MS = 7200;
 const COUNTDOWN_MS = 3000;
 const READING_MS = 5000;
@@ -165,6 +183,23 @@ interface InternalParticipant {
   } | null;
 }
 
+interface InternalLobbyGame {
+  phase: LobbyGamePhase;
+  roundNumber: number;
+  roundStartedAt: number;
+  roundContenders: number;
+  targetPopcornCount: number;
+  nextPopcornId: number;
+  nextSpawnAt: number;
+  lastTickAt: number;
+  players: Map<string, LobbyGamePlayer>;
+  popcorns: LobbyPopcornAsteroid[];
+  winner: LobbyGameWinnerInfo | null;
+  restartAt: number | null;
+  oscarsByPlayer: Map<string, number>;
+  tickHandle: ReturnType<typeof setInterval> | null;
+}
+
 interface QuizRoom {
   roomCode: string;
   hostToken: string;
@@ -182,6 +217,7 @@ interface QuizRoom {
   hostSocket: WebSocket | null;
   participants: Map<string, InternalParticipant>;
   lobbyChat: LobbyChatMessage[];
+  lobbyGame: InternalLobbyGame;
   currentQuestionNeutralized: boolean;
   neutralizedQuestionIndices: Set<number>;
   raceRankBaseline: {
@@ -604,6 +640,435 @@ function broadcastRoomState(room: QuizRoom) {
   }
 }
 
+function createInitialLobbyGame(): InternalLobbyGame {
+  const now = Date.now();
+  return {
+    phase: 'WAITING',
+    roundNumber: 0,
+    roundStartedAt: now,
+    roundContenders: 0,
+    targetPopcornCount: 1,
+    nextPopcornId: 1,
+    nextSpawnAt: now + 900,
+    lastTickAt: now,
+    players: new Map(),
+    popcorns: [],
+    winner: null,
+    restartAt: null,
+    oscarsByPlayer: new Map(),
+    tickHandle: null,
+  };
+}
+
+function clampLobbyCoord(val: number, min: number, max: number): number {
+  if (!Number.isFinite(val)) return (min + max) / 2;
+  return Math.max(min, Math.min(max, val));
+}
+
+function getConnectedLobbyParticipants(room: QuizRoom): InternalParticipant[] {
+  return Array.from(room.participants.values()).filter(
+    (p) => p.connected && p.socket && p.socket.readyState === WebSocket.OPEN
+  );
+}
+
+function pickSpawnSlot(index: number, total: number): { x: number; y: number } {
+  if (total <= 1) {
+    return { x: LOBBY_ARENA_W * 0.5, y: LOBBY_ARENA_H * 0.52 };
+  }
+  const angle = (index / total) * Math.PI * 2 - Math.PI / 2;
+  const rx = Math.min(260, 120 + total * 18);
+  const ry = Math.min(155, 85 + total * 10);
+  return {
+    x: clampLobbyCoord(
+      LOBBY_ARENA_W * 0.5 + Math.cos(angle) * rx,
+      LOBBY_PLAYER_RADIUS + 40,
+      LOBBY_ARENA_W - LOBBY_PLAYER_RADIUS - 40
+    ),
+    y: clampLobbyCoord(
+      LOBBY_ARENA_H * 0.52 + Math.sin(angle) * ry,
+      LOBBY_PLAYER_RADIUS + 40,
+      LOBBY_ARENA_H - LOBBY_PLAYER_RADIUS - 40
+    ),
+  };
+}
+
+function spawnPopcornAsteroid(game: InternalLobbyGame, now: number) {
+  const elapsedSec = Math.max(0, (now - game.roundStartedAt) / 1000);
+  const speedScale = 1 + Math.min(0.38, elapsedSec * 0.011);
+  const radius = 19 + Math.random() * 12; // 19..31 logical units
+
+  // 78% spawn from left/right sides like slow floating cinema asteroids; 22% from top/bottom edges
+  const sideRoll = Math.random();
+  let x = 0;
+  let y = 0;
+  let targetX = LOBBY_ARENA_W * (0.22 + Math.random() * 0.56);
+  let targetY = LOBBY_ARENA_H * (0.18 + Math.random() * 0.64);
+
+  // Gently aim 45% of kernels toward a random alive player's neighborhood so dodging stays engaging
+  const alivePlayers = Array.from(game.players.values()).filter((p) => p.alive);
+  if (alivePlayers.length > 0 && Math.random() < 0.45) {
+    const pick = alivePlayers[Math.floor(Math.random() * alivePlayers.length)];
+    targetX = clampLobbyCoord(pick.x + (Math.random() - 0.5) * 140, 100, LOBBY_ARENA_W - 100);
+    targetY = clampLobbyCoord(pick.y + (Math.random() - 0.5) * 120, 80, LOBBY_ARENA_H - 80);
+  }
+
+  if (sideRoll < 0.39) {
+    // Left side -> drifts right
+    x = -radius - 10;
+    y = 55 + Math.random() * (LOBBY_ARENA_H - 110);
+  } else if (sideRoll < 0.78) {
+    // Right side -> drifts left
+    x = LOBBY_ARENA_W + radius + 10;
+    y = 55 + Math.random() * (LOBBY_ARENA_H - 110);
+  } else if (sideRoll < 0.89) {
+    // Top edge -> drifts diagonally downward
+    x = 110 + Math.random() * (LOBBY_ARENA_W - 220);
+    y = -radius - 10;
+  } else {
+    // Bottom edge -> drifts diagonally upward
+    x = 110 + Math.random() * (LOBBY_ARENA_W - 220);
+    y = LOBBY_ARENA_H + radius + 10;
+  }
+
+  const dx = targetX - x;
+  const dy = targetY - y;
+  const dist = Math.hypot(dx, dy) || 1;
+  const speed = (78 + Math.random() * 68) * speedScale;
+
+  game.popcorns.push({
+    id: game.nextPopcornId++,
+    x,
+    y,
+    vx: (dx / dist) * speed,
+    vy: (dy / dist) * speed,
+    radius,
+    rotation: Math.random() * Math.PI * 2,
+    spin: (Math.random() < 0.5 ? -1 : 1) * (0.55 + Math.random() * 1.25),
+    seed: Math.floor(Math.random() * 10000),
+  });
+}
+
+function buildLobbyGameState(room: QuizRoom, now = Date.now()): LobbyGameState {
+  const g = room.lobbyGame;
+  return {
+    phase: g.phase,
+    roundNumber: g.roundNumber,
+    serverNow: now,
+    arenaWidth: LOBBY_ARENA_W,
+    arenaHeight: LOBBY_ARENA_H,
+    players: Array.from(g.players.values()).map((p) => ({
+      id: p.id,
+      name: p.name,
+      avatarId: p.avatarId,
+      x: Math.round(p.x * 10) / 10,
+      y: Math.round(p.y * 10) / 10,
+      alive: p.alive,
+      shieldUntil: p.shieldUntil,
+      oscars: g.oscarsByPlayer.get(p.id) ?? p.oscars,
+    })),
+    popcorns: g.popcorns.map((k) => ({
+      id: k.id,
+      x: Math.round(k.x * 10) / 10,
+      y: Math.round(k.y * 10) / 10,
+      vx: Math.round(k.vx * 10) / 10,
+      vy: Math.round(k.vy * 10) / 10,
+      radius: Math.round(k.radius * 10) / 10,
+      rotation: Math.round(k.rotation * 100) / 100,
+      spin: Math.round(k.spin * 100) / 100,
+      seed: k.seed,
+    })),
+    winner: g.winner,
+    restartAt: g.restartAt,
+  };
+}
+
+function broadcastLobbyGameState(room: QuizRoom, now = Date.now()) {
+  if (room.status !== 'LOBBY') return;
+  const payload = {
+    type: 'lobby_game:state',
+    game: buildLobbyGameState(room, now),
+  };
+  safeSend(room.hostSocket, payload);
+  for (const p of room.participants.values()) {
+    safeSend(p.socket, payload);
+  }
+}
+
+function broadcastLobbyGameHit(room: QuizRoom, hit: LobbyGameHitEvent) {
+  if (room.status !== 'LOBBY') return;
+  const payload = { type: 'lobby_game:hit', hit };
+  safeSend(room.hostSocket, payload);
+  for (const p of room.participants.values()) {
+    safeSend(p.socket, payload);
+  }
+}
+
+function resetLobbyGameRound(room: QuizRoom, now = Date.now()) {
+  const g = room.lobbyGame;
+  const connected = getConnectedLobbyParticipants(room);
+  g.players.clear();
+  g.popcorns = [];
+  g.winner = null;
+  g.restartAt = null;
+  g.roundStartedAt = now;
+  g.lastTickAt = now;
+
+  if (connected.length === 0) {
+    g.phase = 'WAITING';
+    g.roundContenders = 0;
+    g.targetPopcornCount = 1;
+    g.nextSpawnAt = now + 1100;
+    return;
+  }
+
+  g.phase = 'PLAYING';
+  g.roundNumber += 1;
+  g.roundContenders = connected.length;
+  g.targetPopcornCount = 1;
+  g.nextSpawnAt = now + LOBBY_SPAWN_STAGGER_MS;
+
+  connected.forEach((p, idx) => {
+    const slot = pickSpawnSlot(idx, connected.length);
+    g.players.set(p.id, {
+      id: p.id,
+      name: p.name,
+      avatarId: p.avatarId,
+      x: slot.x,
+      y: slot.y,
+      alive: true,
+      shieldUntil: now + LOBBY_SPAWN_SHIELD_MS,
+      oscars: g.oscarsByPlayer.get(p.id) ?? 0,
+    });
+  });
+
+  // Start at 1 popcorn when the first player joins (and on every fresh round);
+  // each kernel that exits the screen increases targetPopcornCount by +1.
+  spawnPopcornAsteroid(g, now);
+}
+
+function syncLobbyGameParticipant(room: QuizRoom, participant: InternalParticipant) {
+  if (room.status !== 'LOBBY') return;
+  const now = Date.now();
+  const g = room.lobbyGame;
+
+  if (!participant.connected || !participant.socket || participant.socket.readyState !== WebSocket.OPEN) {
+    g.players.delete(participant.id);
+    return;
+  }
+
+  const existing = g.players.get(participant.id);
+  if (existing) {
+    existing.name = participant.name;
+    existing.avatarId = participant.avatarId;
+    existing.oscars = g.oscarsByPlayer.get(participant.id) ?? existing.oscars;
+    return;
+  }
+
+  if (g.phase === 'WAITING') {
+    resetLobbyGameRound(room, now);
+    return;
+  }
+
+  if (g.phase === 'PLAYING') {
+    const slot = pickSpawnSlot(g.players.size, g.players.size + 1);
+    g.players.set(participant.id, {
+      id: participant.id,
+      name: participant.name,
+      avatarId: participant.avatarId,
+      x: slot.x,
+      y: slot.y,
+      alive: true,
+      shieldUntil: now + LOBBY_SPAWN_SHIELD_MS,
+      oscars: g.oscarsByPlayer.get(participant.id) ?? 0,
+    });
+    g.roundContenders = Math.max(g.roundContenders, g.players.size);
+  }
+}
+
+function stopLobbyGame(room: QuizRoom) {
+  if (room.lobbyGame.tickHandle) {
+    clearInterval(room.lobbyGame.tickHandle);
+    room.lobbyGame.tickHandle = null;
+  }
+}
+
+function tickLobbyGame(room: QuizRoom) {
+  if (room.status !== 'LOBBY') {
+    stopLobbyGame(room);
+    return;
+  }
+
+  const hasHost = Boolean(room.hostSocket && room.hostSocket.readyState === WebSocket.OPEN);
+  const connectedPlayers = getConnectedLobbyParticipants(room);
+  if (!hasHost && connectedPlayers.length === 0) {
+    stopLobbyGame(room);
+    return;
+  }
+
+  const now = Date.now();
+  const g = room.lobbyGame;
+  const dt = Math.min(0.12, Math.max(0.01, (now - g.lastTickAt) / 1000));
+  g.lastTickAt = now;
+
+  // Sync player metadata & remove disconnected sockets from active arena
+  const connectedIds = new Set(connectedPlayers.map((p) => p.id));
+  for (const pid of Array.from(g.players.keys())) {
+    if (!connectedIds.has(pid)) {
+      g.players.delete(pid);
+    }
+  }
+  for (const p of connectedPlayers) {
+    const existing = g.players.get(p.id);
+    if (existing) {
+      existing.name = p.name;
+      existing.avatarId = p.avatarId;
+    } else if (g.phase === 'WAITING') {
+      resetLobbyGameRound(room, now);
+      break;
+    }
+  }
+
+  // Advance popcorn positions & cull kernels that leave the screen
+  const exitMargin = 55;
+  for (const kernel of g.popcorns) {
+    kernel.x += kernel.vx * dt;
+    kernel.y += kernel.vy * dt;
+    kernel.rotation += kernel.spin * dt;
+  }
+  const beforeCount = g.popcorns.length;
+  g.popcorns = g.popcorns.filter(
+    (k) =>
+      k.x >= -exitMargin &&
+      k.x <= LOBBY_ARENA_W + exitMargin &&
+      k.y >= -exitMargin &&
+      k.y <= LOBBY_ARENA_H + exitMargin
+  );
+  const exitedCount = beforeCount - g.popcorns.length;
+
+  if (g.phase === 'WAITING') {
+    // Keep 2 slow ambient popcorn kernels floating on the empty waiting stage
+    if (g.popcorns.length < 2 && now >= g.nextSpawnAt) {
+      spawnPopcornAsteroid(g, now);
+      g.nextSpawnAt = now + 2200;
+    }
+    broadcastLobbyGameState(room, now);
+    return;
+  }
+
+  if (g.phase === 'WINNER') {
+    if (g.restartAt !== null && now >= g.restartAt) {
+      resetLobbyGameRound(room, now);
+    }
+    broadcastLobbyGameState(room, now);
+    return;
+  }
+
+  // PLAYING phase
+  if (connectedPlayers.length === 0) {
+    g.phase = 'WAITING';
+    g.players.clear();
+    g.roundContenders = 0;
+    g.targetPopcornCount = 1;
+    broadcastLobbyGameState(room, now);
+    return;
+  }
+
+  // Every popcorn that leaves the screen increases the active popcorn count by +1
+  if (exitedCount > 0) {
+    g.targetPopcornCount = Math.min(LOBBY_MAX_POPCORNS, g.targetPopcornCount + exitedCount);
+  }
+
+  if (g.popcorns.length < g.targetPopcornCount && now >= g.nextSpawnAt) {
+    spawnPopcornAsteroid(g, now);
+    g.nextSpawnAt = now + LOBBY_SPAWN_STAGGER_MS;
+  }
+
+  // Check collisions between popcorn asteroids and alive, unshielded players
+  const consumedPopcornIds = new Set<number>();
+  const hitsThisTick: LobbyGameHitEvent[] = [];
+
+  for (const player of g.players.values()) {
+    if (!player.alive || now < player.shieldUntil) continue;
+    for (const kernel of g.popcorns) {
+      if (consumedPopcornIds.has(kernel.id)) continue;
+      const dx = player.x - kernel.x;
+      const dy = player.y - kernel.y;
+      const hitDist = LOBBY_PLAYER_HIT_RADIUS + kernel.radius * 0.82;
+      if (dx * dx + dy * dy <= hitDist * hitDist) {
+        player.alive = false;
+        consumedPopcornIds.add(kernel.id);
+        hitsThisTick.push({
+          id: `${player.id}-${now}-${kernel.id}`,
+          participantId: player.id,
+          name: player.name,
+          avatarId: player.avatarId,
+          x: Math.round(player.x * 10) / 10,
+          y: Math.round(player.y * 10) / 10,
+          timestamp: now,
+        });
+        break;
+      }
+    }
+  }
+
+  if (consumedPopcornIds.size > 0) {
+    g.popcorns = g.popcorns.filter((k) => !consumedPopcornIds.has(k.id));
+    for (const hit of hitsThisTick) {
+      broadcastLobbyGameHit(room, hit);
+    }
+  }
+
+  const alivePlayers = Array.from(g.players.values()).filter((p) => p.alive);
+
+  if (g.roundContenders >= 2 && alivePlayers.length <= 1) {
+    g.phase = 'WINNER';
+    if (alivePlayers.length === 1) {
+      const champ = alivePlayers[0];
+      const nextOscars = (g.oscarsByPlayer.get(champ.id) ?? 0) + 1;
+      g.oscarsByPlayer.set(champ.id, nextOscars);
+      champ.oscars = nextOscars;
+      g.winner = {
+        participantId: champ.id,
+        name: champ.name,
+        avatarId: champ.avatarId,
+        oscars: nextOscars,
+        isOscarAwarded: true,
+      };
+      g.restartAt = now + LOBBY_WINNER_HOLD_MS;
+    } else {
+      // Simultaneous last-second collision
+      g.winner = null;
+      g.restartAt = now + 2600;
+    }
+  } else if (g.roundContenders === 1 && alivePlayers.length === 0) {
+    // Solo warm-up player got caught — brief pause then jump right back in!
+    const solo = Array.from(g.players.values())[0] ?? null;
+    g.phase = 'WINNER';
+    g.winner = solo
+      ? {
+          participantId: solo.id,
+          name: solo.name,
+          avatarId: solo.avatarId,
+          oscars: g.oscarsByPlayer.get(solo.id) ?? 0,
+          isOscarAwarded: false,
+        }
+      : null;
+    g.restartAt = now + LOBBY_SOLO_RESET_MS;
+  }
+
+  broadcastLobbyGameState(room, now);
+}
+
+function ensureLobbyGameRunning(room: QuizRoom) {
+  if (room.status !== 'LOBBY') return;
+  if (room.lobbyGame.tickHandle) return;
+  room.lobbyGame.lastTickAt = Date.now();
+  room.lobbyGame.tickHandle = setInterval(() => {
+    tickLobbyGame(room);
+  }, LOBBY_TICK_MS);
+  room.lobbyGame.tickHandle.unref();
+}
+
 function clearRoomTimer(room: QuizRoom) {
   if (room.timerHandle) {
     clearTimeout(room.timerHandle);
@@ -704,6 +1169,7 @@ function startQuestionPhase(room: QuizRoom) {
 
 function startKickoffPhase(room: QuizRoom) {
   clearRoomTimer(room);
+  stopLobbyGame(room);
   resetPerQuestionState(room);
   // Ephemeral lobby chat is cleared as soon as the quiz starts
   if (room.lobbyChat.length > 0) {
@@ -1655,6 +2121,7 @@ async function bootstrap() {
       hostSocket: null,
       participants: new Map(),
       lobbyChat: [],
+      lobbyGame: createInitialLobbyGame(),
       currentQuestionNeutralized: false,
       neutralizedQuestionIndices: new Set(),
       raceRankBaseline: null,
@@ -1741,6 +2208,7 @@ async function bootstrap() {
         idleMs > ABANDONED_ROOM_TTL_MS
       ) {
         clearRoomTimer(room);
+        stopLobbyGame(room);
         rooms.delete(code);
       }
     }
@@ -1763,17 +2231,10 @@ async function bootstrap() {
     let boundRole: 'host' | 'player' | null = null;
     let boundParticipantId: string | null = null;
     const recentMsgTimestamps: number[] = [];
+    const recentMoveTimestamps: number[] = [];
 
     ws.on('message', (raw) => {
       const nowTs = Date.now();
-      while (recentMsgTimestamps.length > 0 && nowTs - recentMsgTimestamps[0] > WS_MSG_WINDOW_MS) {
-        recentMsgTimestamps.shift();
-      }
-      if (recentMsgTimestamps.length >= WS_MSG_MAX_PER_WINDOW) {
-        safeSend(ws, { type: 'error', message: 'Too many requests. Please slow down.' });
-        return;
-      }
-      recentMsgTimestamps.push(nowTs);
 
       let msg: Record<string, unknown>;
       try {
@@ -1783,11 +2244,49 @@ async function bootstrap() {
         }
         msg = parsed as Record<string, unknown>;
       } catch {
+        while (
+          recentMsgTimestamps.length > 0 &&
+          nowTs - recentMsgTimestamps[0] > WS_MSG_WINDOW_MS
+        ) {
+          recentMsgTimestamps.shift();
+        }
+        recentMsgTimestamps.push(nowTs);
+        if (recentMsgTimestamps.length >= WS_MSG_MAX_PER_WINDOW) {
+          safeSend(ws, { type: 'error', message: 'Too many requests. Please slow down.' });
+          return;
+        }
         safeSend(ws, { type: 'error', message: 'Invalid message format.' });
         return;
       }
 
       const type = String(msg.type || '');
+
+      // Dedicated lightweight rate bucket for smooth 20Hz lobby mini-game avatar dragging
+      if (type === 'lobby_game:move') {
+        while (
+          recentMoveTimestamps.length > 0 &&
+          nowTs - recentMoveTimestamps[0] > LOBBY_MOVE_WINDOW_MS
+        ) {
+          recentMoveTimestamps.shift();
+        }
+        if (recentMoveTimestamps.length >= LOBBY_MOVE_MAX_PER_WINDOW) {
+          return;
+        }
+        recentMoveTimestamps.push(nowTs);
+      } else {
+        while (
+          recentMsgTimestamps.length > 0 &&
+          nowTs - recentMsgTimestamps[0] > WS_MSG_WINDOW_MS
+        ) {
+          recentMsgTimestamps.shift();
+        }
+        if (recentMsgTimestamps.length >= WS_MSG_MAX_PER_WINDOW) {
+          safeSend(ws, { type: 'error', message: 'Too many requests. Please slow down.' });
+          return;
+        }
+        recentMsgTimestamps.push(nowTs);
+      }
+
       const code = String(msg.roomCode || '').trim().toUpperCase();
       const room = rooms.get(code);
 
@@ -1805,6 +2304,22 @@ async function bootstrap() {
         return p;
       };
 
+      if (type === 'lobby_game:move') {
+        if (room.status !== 'LOBBY' || room.lobbyGame.phase !== 'PLAYING') return;
+        const participant = resolveBoundPlayer();
+        if (!participant) return;
+        const gamePlayer = room.lobbyGame.players.get(participant.id);
+        if (!gamePlayer || !gamePlayer.alive) return;
+        const nextX = Number(msg.x);
+        const nextY = Number(msg.y);
+        if (!Number.isFinite(nextX) || !Number.isFinite(nextY)) return;
+        const pad = LOBBY_PLAYER_RADIUS + 8;
+        gamePlayer.x = clampLobbyCoord(nextX, pad, LOBBY_ARENA_W - pad);
+        gamePlayer.y = clampLobbyCoord(nextY, pad, LOBBY_ARENA_H - pad);
+        room.lastActivityAt = nowTs;
+        return;
+      }
+
       if (type === 'host:connect') {
         if (!tokensMatch(msg.hostToken, room.hostToken)) {
           safeSend(ws, { type: 'error', message: 'Invalid Quiz Master credentials.' });
@@ -1814,6 +2329,10 @@ async function bootstrap() {
         boundRoomCode = room.roomCode;
         boundRole = 'host';
         broadcastRoomState(room);
+        if (room.status === 'LOBBY') {
+          ensureLobbyGameRunning(room);
+          safeSend(ws, { type: 'lobby_game:state', game: buildLobbyGameState(room) });
+        }
         return;
       }
 
@@ -2044,6 +2563,11 @@ async function bootstrap() {
             state: buildRoomState(room),
           });
           broadcastRoomState(room);
+          if (room.status === 'LOBBY') {
+            syncLobbyGameParticipant(room, existing);
+            ensureLobbyGameRunning(room);
+            broadcastLobbyGameState(room);
+          }
           return;
         }
 
@@ -2123,6 +2647,11 @@ async function bootstrap() {
           state: buildRoomState(room),
         });
         broadcastRoomState(room);
+        if (room.status === 'LOBBY') {
+          syncLobbyGameParticipant(room, participant);
+          ensureLobbyGameRunning(room);
+          broadcastLobbyGameState(room);
+        }
         return;
       }
 
@@ -2433,6 +2962,9 @@ async function bootstrap() {
         if (p && p.socket === ws) {
           p.connected = false;
           p.socket = null;
+          if (room.status === 'LOBBY') {
+            syncLobbyGameParticipant(room, p);
+          }
           broadcastRoomState(room);
           checkAllConnectedAnswered(room);
         }

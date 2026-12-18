@@ -15,10 +15,16 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { FUNNY_AVATARS } from '../data/avatars';
-import type { LobbyChatMessage, RoomPublicState } from '../types/quiz';
+import type {
+  LobbyChatMessage,
+  LobbyGameHitEvent,
+  LobbyGameState,
+  RoomPublicState,
+} from '../types/quiz';
 import { AvatarImage } from './AvatarImage';
 import { SoundToggle } from './SoundToggle';
 import { LobbyChat } from './LobbyChat';
+import { LobbyPopcornGame } from './LobbyPopcornGame';
 import { FuseTimerBar, ReadingTimerBar, StandardTimerBar } from './FuseTimerBar';
 import { QuestionMediaStage } from './QuestionMediaStage';
 import { QuoteStage } from './QuoteStage';
@@ -70,6 +76,9 @@ interface PlayerViewProps {
   lastMistake: boolean;
   chatMessages: LobbyChatMessage[];
   onSendChat: (text: string) => void;
+  subscribeLobbyGame: (listener: (game: LobbyGameState) => void) => () => void;
+  subscribeLobbyGameHit: (listener: (hit: LobbyGameHitEvent) => void) => () => void;
+  onLobbyGameMove: (x: number, y: number) => void;
   onJoinSubmit: (name: string, avatarId: string) => void;
   onSelectAnswer: (optionIndex: number) => void;
   onEliminateOption: (optionIndex: number) => void;
@@ -100,6 +109,9 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   lastMistake,
   chatMessages,
   onSendChat,
+  subscribeLobbyGame,
+  subscribeLobbyGameHit,
+  onLobbyGameMove,
   onJoinSubmit,
   onSelectAnswer,
   onEliminateOption,
@@ -507,48 +519,56 @@ export const PlayerView: React.FC<PlayerViewProps> = ({
   // WAITING ROOM (LOBBY)
   if (roomState.status === 'LOBBY') {
     return (
-      <main className="mx-auto max-w-xl px-4 py-10 sm:px-6">
-        <div className="rounded-2xl border border-[#232936] bg-[#161A22] p-6 sm:p-8 text-center">
-          {me && (
-            <div className="flex flex-col items-center">
-              <AvatarImage avatarId={me.avatarId} size="xl" className="ring-2 ring-[#E5B454]" />
-              <p className="mt-3 text-lg font-semibold text-[#F4F1EA]">{me.name}</p>
+      <main className="mx-auto max-w-2xl px-4 py-6 sm:px-6 sm:py-8">
+        <div className="rounded-2xl border border-[#232936] bg-[#161A22] px-5 py-4 sm:px-6 sm:py-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5 min-w-0">
+              {me && (
+                <AvatarImage
+                  avatarId={me.avatarId}
+                  size="md"
+                  className="ring-2 ring-[#E5B454]"
+                />
+              )}
+              <div className="min-w-0">
+                <h1 className="truncate font-display text-xl sm:text-2xl font-bold text-[#F4F1EA]">
+                  {roomState.quizName}
+                </h1>
+                <p className="mt-0.5 text-xs sm:text-sm text-[#9BA4B8]">
+                  {me ? `${me.name} · ` : ''}Waiting for the Quiz Master to start Question 1.
+                </p>
+              </div>
             </div>
-          )}
 
-          <h1 className="mt-6 font-display text-2xl sm:text-3xl font-bold text-[#F4F1EA]">
-            {roomState.quizName}
-          </h1>
-          <p className="mt-2 text-sm text-[#9BA4B8]">
-            You’re in! Waiting for the Quiz Master to start the first question.
-          </p>
+            <div className="flex items-center gap-3 shrink-0">
+              <SoundToggle className="min-h-[40px] rounded-xl px-3 text-xs bg-[#0D0F14]" />
+            </div>
+          </div>
 
-          <div className="mt-6 border-t border-[#232936] pt-5 text-xs text-[#8D96AA] tabular-nums">
+          <div className="mt-3.5 border-t border-[#232936] pt-3 text-xs text-[#8D96AA] tabular-nums">
             {roomState.participants.length} of {roomState.maxParticipants} players joined{' '}
             <span aria-hidden="true">·</span> {roomState.questionCount} questions{' '}
             <span aria-hidden="true">·</span> {roomState.timeLimitSeconds}s timer
+            {!connected && (
+              <>
+                {' '}
+                <span aria-hidden="true">·</span>{' '}
+                <span className="text-amber-300">Reconnecting...</span>
+              </>
+            )}
           </div>
-
-          {roomState.participants.length > 1 && (
-            <div className="mt-5 flex flex-wrap justify-center gap-2.5">
-              {roomState.participants.map((p) => (
-                <div
-                  key={p.id}
-                  className="flex items-center gap-2 rounded-lg border border-[#232936] bg-[#0D0F14] px-2.5 py-1.5"
-                >
-                  <AvatarImage avatarId={p.avatarId} size="sm" />
-                  <span className="max-w-[110px] truncate text-xs font-medium text-[#D7DCE8]">
-                    {p.name}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {!connected && (
-            <p className="mt-4 text-xs text-amber-300">Reconnecting...</p>
-          )}
         </div>
+
+        <LobbyPopcornGame
+          role="player"
+          participantId={participantId}
+          connected={connected}
+          clockOffsetMs={clockOffsetMs}
+          subscribeLobbyGame={subscribeLobbyGame}
+          subscribeLobbyGameHit={subscribeLobbyGameHit}
+          onMove={onLobbyGameMove}
+          className="mt-5"
+        />
 
         <LobbyChat
           messages={chatMessages}

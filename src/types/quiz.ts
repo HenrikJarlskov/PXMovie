@@ -262,6 +262,66 @@ export interface LobbyChatMessage {
   timestamp: number;
 }
 
+export type LobbyGamePhase = 'WAITING' | 'PLAYING' | 'WINNER';
+
+export interface LobbyGamePlayer {
+  id: string;
+  name: string;
+  avatarId: string;
+  /** Normalized arena coordinates: x in [0..1000], y in [0..560] */
+  x: number;
+  y: number;
+  alive: boolean;
+  /** Server timestamp (ms) until which this player has spawn protection */
+  shieldUntil: number;
+  /** Number of Oscar trophies won in the lobby mini-game */
+  oscars: number;
+}
+
+export interface LobbyPopcornAsteroid {
+  id: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  rotation: number;
+  spin: number;
+  /** Deterministic shape seed for multi-lobe organic popcorn kernel silhouette */
+  seed: number;
+}
+
+export interface LobbyGameHitEvent {
+  id: string;
+  participantId: string;
+  name: string;
+  avatarId: string;
+  x: number;
+  y: number;
+  timestamp: number;
+}
+
+export interface LobbyGameWinnerInfo {
+  participantId: string;
+  name: string;
+  avatarId: string;
+  oscars: number;
+  /** null if solo practice reset or tie */
+  isOscarAwarded: boolean;
+}
+
+export interface LobbyGameState {
+  phase: LobbyGamePhase;
+  roundNumber: number;
+  serverNow: number;
+  arenaWidth: number;
+  arenaHeight: number;
+  players: LobbyGamePlayer[];
+  popcorns: LobbyPopcornAsteroid[];
+  winner: LobbyGameWinnerInfo | null;
+  restartAt: number | null;
+}
+
 export interface RoomPublicState {
   roomCode: string;
   quizName: string;

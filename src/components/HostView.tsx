@@ -31,10 +31,17 @@ import {
   Users,
   XCircle,
 } from 'lucide-react';
-import type { LobbyChatMessage, ParticipantPublicState, RoomPublicState } from '../types/quiz';
+import type {
+  LobbyChatMessage,
+  LobbyGameHitEvent,
+  LobbyGameState,
+  ParticipantPublicState,
+  RoomPublicState,
+} from '../types/quiz';
 import { AvatarImage } from './AvatarImage';
 import { SoundToggle } from './SoundToggle';
 import { LobbyChat } from './LobbyChat';
+import { LobbyPopcornGame } from './LobbyPopcornGame';
 import { FuseTimerBar, ReadingTimerBar } from './FuseTimerBar';
 import { QuestionMediaStage } from './QuestionMediaStage';
 import { QuoteStage } from './QuoteStage';
@@ -64,6 +71,8 @@ interface HostViewProps {
   clockOffsetMs: number;
   chatMessages: LobbyChatMessage[];
   onSendChat: (text: string) => void;
+  subscribeLobbyGame: (listener: (game: LobbyGameState) => void) => () => void;
+  subscribeLobbyGameHit: (listener: (hit: LobbyGameHitEvent) => void) => () => void;
   onStartNext: () => void;
   onRevealNow: () => void;
   onNeutralizeQuestion: () => void;
@@ -79,6 +88,8 @@ export const HostView: React.FC<HostViewProps> = ({
   clockOffsetMs,
   chatMessages,
   onSendChat,
+  subscribeLobbyGame,
+  subscribeLobbyGameHit,
   onStartNext,
   onRevealNow,
   onNeutralizeQuestion,
@@ -687,6 +698,14 @@ export const HostView: React.FC<HostViewProps> = ({
                   </p>
                 )}
               </div>
+
+              <LobbyPopcornGame
+                role="host"
+                connected={connected}
+                clockOffsetMs={clockOffsetMs}
+                subscribeLobbyGame={subscribeLobbyGame}
+                subscribeLobbyGameHit={subscribeLobbyGameHit}
+              />
 
               <LobbyChat
                 messages={chatMessages}

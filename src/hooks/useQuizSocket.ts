@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { LobbyChatMessage, RoomPublicState } from '../types/quiz';
+import type {
+  LobbyChatMessage,
+  LobbyGameHitEvent,
+  LobbyGameState,
+  RoomPublicState,
+} from '../types/quiz';
 
 interface UseQuizSocketOptions {
   roomCode: string | null;
@@ -41,6 +46,10 @@ export function useQuizSocket({
 
   const participantIdRef = useRef<string | null>(joinInfo?.participantId ?? null);
   const reconnectTokenRef = useRef<string | null>(null);
+  const lobbyGameStateRef = useRef<LobbyGameState | null>(null);
+  const lobbyGameStateListenersRef = useRef<Set<(game: LobbyGameState) => void>>(new Set());
+  const lobbyGameHitListenersRef = useRef<Set<(hit: LobbyGameHitEvent) => void>>(new Set());
+
   useEffect(() => {
     participantIdRef.current = joinInfo?.participantId ?? null;
     if (!joinInfo?.participantId) {
@@ -156,6 +165,17 @@ export function useQuizSocket({
             );
             return;
           }
+          if (msg.type === 'lobby_game:state' && msg.game) {
+            const incomingGame = msg.game as LobbyGameState;
+            lobbyGameStateRef.current = incomingGame;
+            lobbyGameStateListenersRef.current.forEach((fn) => fn(incomingGame));
+            return;
+          }
+          if (msg.type === 'lobby_game:hit' && msg.hit) {
+            const incomingHit = msg.hit as LobbyGameHitEvent;
+            lobbyGameHitListenersRef.current.forEach((fn) => fn(incomingHit));
+            return;
+          }
           if (msg.type === 'player:eliminated') {
             if (Array.isArray(msg.eliminatedIndices)) {
               setEliminatedIndices(msg.eliminatedIndices);
@@ -172,6 +192,7 @@ export function useQuizSocket({
               );
             } else {
               setChatMessages([]);
+              lobbyGameStateRef.current = null;
             }
             setRoomState((prev) => {
               if (
@@ -376,6 +397,42 @@ export function useQuizSocket({
     [roomCode, role, hostToken, sendMessage]
   );
 
+  const subscribeLobbyGame = useCallback(
+    (listener: (game: LobbyGameState) => void) => {
+      lobbyGameStateListenersRef.current.add(listener);
+      if (lobbyGameStateRef.current) {
+        listener(lobbyGameStateRef.current);
+      }
+      return () => {
+        lobbyGameStateListenersRef.current.delete(listener);
+      };
+    },
+    []
+  );
+
+  const subscribeLobbyGameHit = useCallback(
+    (listener: (hit: LobbyGameHitEvent) => void) => {
+      lobbyGameHitListenersRef.current.add(listener);
+      return () => {
+        lobbyGameHitListenersRef.current.delete(listener);
+      };
+    },
+    []
+  );
+
+  const sendLobbyGameMove = useCallback(
+    (x: number, y: number) => {
+      if (!roomCode || role !== 'player') return;
+      sendMessage({
+        type: 'lobby_game:move',
+        roomCode,
+        x: Math.round(x * 10) / 10,
+        y: Math.round(y * 10) / 10,
+      });
+    },
+    [roomCode, role, sendMessage]
+  );
+
   return {
     roomState,
     connected,
@@ -401,5 +458,8 @@ export function useQuizSocket({
     submitCharacters,
     submitCharacterMovie,
     sendLobbyChat,
+    subscribeLobbyGame,
+    subscribeLobbyGameHit,
+    sendLobbyGameMove,
   };
 }

@@ -214,6 +214,8 @@ export default function App() {
             clockOffsetMs={socket.clockOffsetMs}
             chatMessages={socket.chatMessages}
             onSendChat={socket.sendLobbyChat}
+            subscribeLobbyGame={socket.subscribeLobbyGame}
+            subscribeLobbyGameHit={socket.subscribeLobbyGameHit}
             onStartNext={socket.startNextQuestion}
             onRevealNow={socket.revealNow}
             onNeutralizeQuestion={socket.neutralizeQuestion}
@@ -244,6 +246,9 @@ export default function App() {
             lastMistake={socket.lastMistake}
             chatMessages={socket.chatMessages}
             onSendChat={socket.sendLobbyChat}
+            subscribeLobbyGame={socket.subscribeLobbyGame}
+            subscribeLobbyGameHit={socket.subscribeLobbyGameHit}
+            onLobbyGameMove={socket.sendLobbyGameMove}
             onJoinSubmit={handlePlayerJoinSubmit}
             onSelectAnswer={socket.submitSelectAnswer}
             onEliminateOption={socket.eliminateOption}

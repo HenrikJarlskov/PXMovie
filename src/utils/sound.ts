@@ -790,5 +790,33 @@ export const quizAudio = {
     activeCelebrationStop = stop;
     return stop;
   },
+
+  /** Crisp paparazzi camera shutter + flashbulb pop + dissolve shimmer when popcorn hits a player */
+  popcornCameraFlash() {
+    // Mechanical SLR shutter click (first + second curtain)
+    playNoiseBurst(0.022, 0.09, 0, 3900, 2.8);
+    playNoiseBurst(0.018, 0.065, 0.036, 4700, 3.2);
+    // Bright flashbulb discharge + quick shimmering dissolve tail
+    playNoiseBurst(0.085, 0.055, 0.015, 6200, 1.4);
+    playTone(880, 0.16, 'sine', 0.055, 0.02, { freqEnd: 290, attackSec: 0.008 });
+    playTone(1320, 0.22, 'triangle', 0.038, 0.05, { freqEnd: 420, attackSec: 0.01 });
+  },
+
+  /** Concise golden awards fanfare when the last lobby player alive wins an Oscar trophy */
+  lobbyOscarWin() {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, idx) => {
+      playTone(freq, 0.28, 'sawtooth', 0.05, idx * 0.09, {
+        filterFreq: 1850,
+        attackSec: 0.02,
+      });
+      playTone(freq, 0.34, 'triangle', 0.065, idx * 0.09, { attackSec: 0.015 });
+    });
+    // Sparkling Oscar statuette bell shimmer
+    [1046.5, 1318.51, 1567.98, 2093.0].forEach((freq, idx) => {
+      playTone(freq, 0.38, 'sine', 0.038, 0.32 + idx * 0.075, { attackSec: 0.008 });
+    });
+  },
 };
+
 
